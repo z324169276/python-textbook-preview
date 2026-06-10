@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 11 周课件要点：元组特性与班级图书管理系统设计｜课中互动H5</title>
+  <style>
+    :root {
+      --blue: #6d28d9;
+      --green: #0891b2;
+      --orange: #ea580c;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d8dee9;
+      --paper: #ffffff;
+      --soft: #f6f8fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, #f7fbff 0%, #f8fff9 45%, #fff8f3 100%);
+    }
+    header {
+      padding: 28px clamp(18px, 4vw, 52px) 22px;
+      color: white;
+      background:
+        radial-gradient(circle at 12% 20%, rgba(255,255,255,.22), transparent 28%),
+        linear-gradient(120deg, var(--blue), var(--green) 58%, var(--orange));
+    }
+    header .kicker { font-size: 14px; opacity: .92; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+    header p { max-width: 980px; font-size: 16px; line-height: 1.75; margin: 12px 0 0; }
+    main { max-width: 1180px; margin: 0 auto; padding: 22px clamp(14px, 3vw, 34px) 44px; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    section, .panel {
+      background: rgba(255,255,255,.94);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 26px rgba(18, 38, 63, .08);
+      padding: 18px;
+    }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    h3 { margin: 14px 0 8px; font-size: 16px; }
+    p { line-height: 1.75; }
+    button, select, input, textarea {
+      font: inherit;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+    button {
+      cursor: pointer;
+      background: var(--blue);
+      color: white;
+      border: 0;
+      padding: 9px 13px;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    button.secondary { background: #eef2f7; color: var(--ink); border: 1px solid var(--line); }
+    button.good { background: var(--green); }
+    button.warn { background: var(--orange); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; background: #eef4ff; color: var(--blue); margin: 3px; font-size: 13px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .flip { min-height: 100px; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 14px; cursor: pointer; display: grid; place-items: center; text-align: center; }
+    .flip strong { color: var(--blue); }
+    .quiz-option { display: block; width: 100%; text-align: left; margin: 8px 0; background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .quiz-option.correct { border-color: var(--green); background: #ecfdf3; }
+    .quiz-option.wrong { border-color: #dc2626; background: #fff1f2; }
+    .progress { height: 12px; background: #e7edf5; border-radius: 999px; overflow: hidden; }
+    .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width .25s ease; }
+    .step-bank button { margin: 4px; }
+    .selected-steps { min-height: 44px; background: #f8fafc; border: 1px dashed var(--line); border-radius: 8px; padding: 8px; }
+    pre { overflow: auto; background: #111827; color: #d1fae5; border-radius: 8px; padding: 14px; line-height: 1.55; }
+    textarea { width: 100%; min-height: 190px; padding: 12px; line-height: 1.55; resize: vertical; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .tabs button.active { background: var(--green); }
+    .checklist label { display: block; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; margin: 7px 0; background: #fff; }
+    .metric { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid #eef1f5; }
+    .notice { border-left: 5px solid var(--orange); background: #fff8ed; padding: 12px; border-radius: 6px; }
+    svg { max-width: 100%; height: auto; }
+    @media (max-width: 820px) {
+      .span-4, .span-5, .span-6, .span-7, .span-8, .span-12 { grid-column: span 12; }
+      header { padding-top: 22px; }
+    }
+  </style>
+</head>
+<body data-page="week11-class">
+  <header>
+    <div class="kicker">第 11 周 · 课中互动H5 · 班级图书借阅管理</div>
+    <h1>第 11 周课件要点：元组特性与班级图书管理系统设计</h1>
+    <p>本页围绕 <strong>元组不可变、容器选择、借阅归还流程</strong> 设计交互任务，服务于“图书管理系统数据结构和菜单”。请按页面提示完成学习、练习和自评。</p>
+  </header>
+  <main>
+    
+    <div class="grid">
+      <section class="span-7">
+        <h2>课时代码实验台</h2>
+        <div class="tabs"><button data-tab onclick="showLesson(0)">第 1 课时</button>
+<button data-tab onclick="showLesson(1)">第 2 课时</button>
+<button data-tab onclick="showLesson(2)">第 3 课时</button>
+<button data-tab onclick="showLesson(3)">第 4 课时</button></div>
+        
+        <div data-lesson>
+          <h3>第1课时：元组保存编号</h3>
+          <pre>book_id = (&quot;B001&quot;,)
+book_info = (&quot;B001&quot;, &quot;Python 入门&quot;, &quot;编程&quot;)
+print(book_info[0], book_info[1])</pre>
+          <p>任务：先跟写，再至少修改 2 处内容，并用右侧代码编辑区保存你的改写。</p>
+        </div>
+        <div data-lesson>
+          <h3>第2课时：图书数据结构</h3>
+          <pre>book = {&quot;id&quot;: (&quot;B001&quot;,), &quot;name&quot;: &quot;Python 入门&quot;, &quot;status&quot;: &quot;在馆&quot;}
+print(book[&quot;id&quot;][0], book[&quot;name&quot;], book[&quot;status&quot;])</pre>
+          <p>任务：先跟写，再至少修改 2 处内容，并用右侧代码编辑区保存你的改写。</p>
+        </div>
+        <div data-lesson>
+          <h3>第3课时：图书菜单</h3>
+          <pre>def show_menu():
+    print(&quot;1. 查看图书&quot;)
+    print(&quot;2. 添加图书&quot;)
+    print(&quot;3. 借阅图书&quot;)
+    print(&quot;4. 归还图书&quot;)
+    print(&quot;0. 退出&quot;)</pre>
+          <p>任务：先跟写，再至少修改 2 处内容，并用右侧代码编辑区保存你的改写。</p>
+        </div>
+        <div data-lesson>
+          <h3>第4课时：借阅状态判断</h3>
+          <pre>book = {&quot;id&quot;: (&quot;B001&quot;,), &quot;name&quot;: &quot;Python 入门&quot;, &quot;status&quot;: &quot;在馆&quot;}
+if book[&quot;status&quot;] == &quot;在馆&quot;:
+    book[&quot;status&quot;] = &quot;借出&quot;
+    print(&quot;借阅成功&quot;)
+else:
+    print(&quot;该书已借出&quot;)
+print(book)</pre>
+          <p>任务：先跟写，再至少修改 2 处内容，并用右侧代码编辑区保存你的改写。</p>
+        </div>
+      </section>
+      <section class="span-5">
+        <h2>我的课堂改写</h2>
+        <textarea id="classCode" data-save-input data-code-edit>book_id = (&quot;B001&quot;,)
+book_info = (&quot;B001&quot;, &quot;Python 入门&quot;, &quot;编程&quot;)
+print(book_info[0], book_info[1])</textarea>
+        <p>
+          <button onclick="checkKeywords()">检查关键词</button>
+          <button class="good" onclick="simulateOutput()">模拟运行记录</button>
+        </p>
+        <p data-code-result class="notice">请先修改代码，再检查关键词。</p>
+        <pre data-sim-output data-progress></pre>
+      </section>
+      <section class="span-6">
+        <h2>课堂即时问答</h2>
+        
+        <div class="panel" data-quiz data-progress>
+          <h3>检测 1：本周“图书管理系统数据结构和菜单”需要解决什么实际问题？</h3>
+          <button class="quiz-option" data-answer="围绕“班级图书借阅管理”完成程序功能。">围绕“班级图书借阅管理”完成程序功能。</button>
+<button class="quiz-option" data-answer="围绕“班级图书借阅管理”完成程序功能。">需要再思考</button>
+<button class="quiz-option" data-answer="围绕“班级图书借阅管理”完成程序功能。">不确定</button>
+          <p data-feedback class="notice">请选择一个答案。</p>
+        </div>
+
+        <div class="panel" data-quiz data-progress>
+          <h3>检测 2：本周核心代码中最重要的知识点是什么？</h3>
+          <button class="quiz-option" data-answer="元组不可变、容器选择、借阅归还流程">元组不可变、容器选择、借阅归还流程</button>
+<button class="quiz-option" data-answer="元组不可变、容器选择、借阅归还流程">需要再思考</button>
+<button class="quiz-option" data-answer="元组不可变、容器选择、借阅归还流程">不确定</button>
+          <p data-feedback class="notice">请选择一个答案。</p>
+        </div>
+      </section>
+      <section class="span-6">
+        <h2>实践检查清单</h2>
+        <div class="checklist">
+          <label><input type="checkbox" data-progress> 我能独立运行本节示例代码</label>
+          <label><input type="checkbox" data-progress> 我至少修改了2处代码</label>
+          <label><input type="checkbox" data-progress> 我记录了1组测试数据</label>
+          <label><input type="checkbox" data-progress> 我能解释3行关键代码</label>
+        </div>
+        <div class="progress"><div data-progress-bar></div></div>
+        <p>课堂完成度：<strong data-progress-text>0%</strong></p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const PAGE_ID = document.body.dataset.page;
+    const data = {"folder": "第11周_元组与图书系统设计", "week": 11, "title": "第 11 周课件要点：元组特性与班级图书管理系统设计", "situation": "班级图书借阅管理", "focus": "元组不可变、容器选择、借阅归还流程", "practice": "图书管理系统数据结构和菜单", "concepts": ["元组不可变", "容器选择", "借阅归还流程", "输入", "处理"], "quiz": [{"q": "本周“图书管理系统数据结构和菜单”需要解决什么实际问题？", "options": ["围绕“班级图书借阅管理”完成程序功能。", "需要再思考", "不确定"], "answer": "围绕“班级图书借阅管理”完成程序功能。"}, {"q": "本周核心代码中最重要的知识点是什么？", "options": ["元组不可变、容器选择、借阅归还流程", "需要再思考", "不确定"], "answer": "元组不可变、容器选择、借阅归还流程"}], "lessons": [{"title": "第1课时：元组保存编号", "code": "book_id = (\"B001\",)\nbook_info = (\"B001\", \"Python 入门\", \"编程\")\nprint(book_info[0], book_info[1])"}, {"title": "第2课时：图书数据结构", "code": "book = {\"id\": (\"B001\",), \"name\": \"Python 入门\", \"status\": \"在馆\"}\nprint(book[\"id\"][0], book[\"name\"], book[\"status\"])"}, {"title": "第3课时：图书菜单", "code": "def show_menu():\n    print(\"1. 查看图书\")\n    print(\"2. 添加图书\")\n    print(\"3. 借阅图书\")\n    print(\"4. 归还图书\")\n    print(\"0. 退出\")"}, {"title": "第4课时：借阅状态判断", "code": "book = {\"id\": (\"B001\",), \"name\": \"Python 入门\", \"status\": \"在馆\"}\nif book[\"status\"] == \"在馆\":\n    book[\"status\"] = \"借出\"\n    print(\"借阅成功\")\nelse:\n    print(\"该书已借出\")\nprint(book)"}], "steps": ["读懂情境", "拆分输入", "设计算法", "编写代码", "调试展示"]};
+    function save(key, value) { localStorage.setItem(PAGE_ID + ':' + key, JSON.stringify(value)); }
+    function load(key, fallback) { try { return JSON.parse(localStorage.getItem(PAGE_ID + ':' + key)) ?? fallback; } catch(e) { return fallback; } }
+    function updateProgress() {
+      const checks = [...document.querySelectorAll('[data-progress]')];
+      const done = checks.filter(x => x.checked || x.dataset.done === '1').length;
+      const pct = checks.length ? Math.round(done / checks.length * 100) : 0;
+      document.querySelectorAll('[data-progress-bar]').forEach(el => el.style.width = pct + '%');
+      document.querySelectorAll('[data-progress-text]').forEach(el => el.textContent = pct + '%');
+    }
+    document.addEventListener('change', e => {
+      if (e.target.matches('[data-progress]')) {
+        const state = [...document.querySelectorAll('[data-progress]')].map(x => x.checked);
+        save('progressChecks', state);
+        updateProgress();
+      }
+      if (e.target.matches('[data-save-input]')) save(e.target.id, e.target.value);
+    });
+    document.addEventListener('input', e => {
+      if (e.target.matches('[data-save-input]')) save(e.target.id, e.target.value);
+    });
+    function restore() {
+      const checks = load('progressChecks', []);
+      document.querySelectorAll('[data-progress]').forEach((el, i) => el.checked = !!checks[i]);
+      document.querySelectorAll('[data-save-input]').forEach(el => el.value = load(el.id, el.value || ''));
+      updateProgress();
+    }
+    function flipCard(el) {
+      const front = el.dataset.front, back = el.dataset.back;
+      const showingBack = el.dataset.state === 'back';
+      el.innerHTML = showingBack ? '<strong>' + front + '</strong><span>点击查看解释</span>' : '<span>' + back + '</span>';
+      el.dataset.state = showingBack ? 'front' : 'back';
+      el.dataset.done = '1';
+      updateProgress();
+    }
+    function answer(btn, answer) {
+      const wrap = btn.closest('[data-quiz]');
+      wrap.querySelectorAll('button').forEach(b => b.disabled = true);
+      if (btn.textContent.trim() === answer.trim()) {
+        btn.classList.add('correct');
+        wrap.querySelector('[data-feedback]').textContent = '答对了，继续保持。';
+      } else {
+        btn.classList.add('wrong');
+        wrap.querySelector('[data-feedback]').textContent = '再想一想，正确答案：' + answer;
+      }
+      wrap.dataset.done = '1';
+      updateProgress();
+    }
+    let picked = [];
+    function pickStep(btn, correct) {
+      picked.push(btn.textContent.trim());
+      btn.disabled = true;
+      document.querySelector('[data-selected-steps]').textContent = picked.join(' → ');
+    }
+    function resetSteps() {
+      picked = [];
+      document.querySelector('[data-selected-steps]').textContent = '';
+      document.querySelectorAll('[data-step-btn]').forEach(b => b.disabled = false);
+      document.querySelector('[data-step-result]').textContent = '';
+    }
+    function checkSteps() {
+      const right = data.steps.join('|');
+      const now = picked.join('|');
+      document.querySelector('[data-step-result]').textContent = now === right ? '顺序正确。' : '顺序还需要调整：先想清楚输入、处理、输出。';
+      if (now === right) document.querySelector('[data-step-panel]').dataset.done = '1';
+      updateProgress();
+    }
+    function showLesson(i) {
+      document.querySelectorAll('[data-lesson]').forEach((el, idx) => el.style.display = idx === i ? 'block' : 'none');
+      document.querySelectorAll('[data-tab]').forEach((el, idx) => el.classList.toggle('active', idx === i));
+    }
+    function checkKeywords() {
+      const text = document.querySelector('[data-code-edit]').value;
+      const keys = data.concepts.slice(0, 4).map(x => x.replace(/[()（）]/g, '').split(' ')[0]);
+      const hits = keys.filter(k => text.includes(k) || text.toLowerCase().includes(k.toLowerCase()));
+      document.querySelector('[data-code-result]').textContent = '已命中关键词：' + (hits.join('、') || '暂无') + '。请继续补充本周关键语句。';
+    }
+    function simulateOutput() {
+      const box = document.querySelector('[data-sim-output]');
+      box.textContent = '模拟运行：请在 Python 环境中实际运行代码。本页已记录你的设计思路。\n' +
+        '本周任务：' + data.practice + '\n' +
+        '关注点：' + data.focus;
+      box.dataset.done = '1';
+      updateProgress();
+    }
+    function scoreReflection() {
+      const values = [...document.querySelectorAll('[data-score]')].map(x => Number(x.value));
+      const avg = Math.round(values.reduce((a,b)=>a+b,0) / values.length);
+      document.querySelector('[data-score-result]').textContent = '自评分：' + avg + ' / 100。' + (avg >= 80 ? '可以挑战拓展任务。' : '建议回看课中代码并补测数据。');
+      document.querySelector('[data-score-result]').dataset.done = '1';
+      updateProgress();
+    }
+    document.querySelectorAll('.quiz-option[data-answer]').forEach(btn => {
+      btn.addEventListener('click', () => answer(btn, btn.dataset.answer));
+    });
+    restore();
+    if (document.querySelector('[data-lesson]')) showLesson(0);
+  </script>
+</body>
+</html>

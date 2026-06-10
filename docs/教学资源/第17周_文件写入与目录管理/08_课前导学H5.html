@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 17 周课件要点：文件写入与目录管理｜课前导学H5</title>
+  <style>
+    :root {
+      --blue: #6d28d9;
+      --green: #0891b2;
+      --orange: #ea580c;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d8dee9;
+      --paper: #ffffff;
+      --soft: #f6f8fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, #f7fbff 0%, #f8fff9 45%, #fff8f3 100%);
+    }
+    header {
+      padding: 28px clamp(18px, 4vw, 52px) 22px;
+      color: white;
+      background:
+        radial-gradient(circle at 12% 20%, rgba(255,255,255,.22), transparent 28%),
+        linear-gradient(120deg, var(--blue), var(--green) 58%, var(--orange));
+    }
+    header .kicker { font-size: 14px; opacity: .92; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 44px); line-height: 1.15; letter-spacing: 0; }
+    header p { max-width: 980px; font-size: 16px; line-height: 1.75; margin: 12px 0 0; }
+    main { max-width: 1180px; margin: 0 auto; padding: 22px clamp(14px, 3vw, 34px) 44px; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    section, .panel {
+      background: rgba(255,255,255,.94);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 26px rgba(18, 38, 63, .08);
+      padding: 18px;
+    }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    h3 { margin: 14px 0 8px; font-size: 16px; }
+    p { line-height: 1.75; }
+    button, select, input, textarea {
+      font: inherit;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+    button {
+      cursor: pointer;
+      background: var(--blue);
+      color: white;
+      border: 0;
+      padding: 9px 13px;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    button.secondary { background: #eef2f7; color: var(--ink); border: 1px solid var(--line); }
+    button.good { background: var(--green); }
+    button.warn { background: var(--orange); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; background: #eef4ff; color: var(--blue); margin: 3px; font-size: 13px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .flip { min-height: 100px; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 14px; cursor: pointer; display: grid; place-items: center; text-align: center; }
+    .flip strong { color: var(--blue); }
+    .quiz-option { display: block; width: 100%; text-align: left; margin: 8px 0; background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .quiz-option.correct { border-color: var(--green); background: #ecfdf3; }
+    .quiz-option.wrong { border-color: #dc2626; background: #fff1f2; }
+    .progress { height: 12px; background: #e7edf5; border-radius: 999px; overflow: hidden; }
+    .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width .25s ease; }
+    .step-bank button { margin: 4px; }
+    .selected-steps { min-height: 44px; background: #f8fafc; border: 1px dashed var(--line); border-radius: 8px; padding: 8px; }
+    pre { overflow: auto; background: #111827; color: #d1fae5; border-radius: 8px; padding: 14px; line-height: 1.55; }
+    textarea { width: 100%; min-height: 190px; padding: 12px; line-height: 1.55; resize: vertical; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .tabs button.active { background: var(--green); }
+    .checklist label { display: block; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; margin: 7px 0; background: #fff; }
+    .metric { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid #eef1f5; }
+    .notice { border-left: 5px solid var(--orange); background: #fff8ed; padding: 12px; border-radius: 6px; }
+    svg { max-width: 100%; height: auto; }
+    @media (max-width: 820px) {
+      .span-4, .span-5, .span-6, .span-7, .span-8, .span-12 { grid-column: span 12; }
+      header { padding-top: 22px; }
+    }
+  </style>
+</head>
+<body data-page="week17-pre">
+  <header>
+    <div class="kicker">第 17 周 · 课前导学H5 · 班级通讯录保存与备份</div>
+    <h1>第 17 周课件要点：文件写入与目录管理</h1>
+    <p>本页围绕 <strong>write()、writelines()、Path、backup</strong> 设计交互任务，服务于“通讯录新增保存备份”。请按页面提示完成学习、练习和自评。</p>
+  </header>
+  <main>
+    
+    <div class="grid">
+      <section class="span-8">
+        <h2>学习路线图</h2>
+        <svg viewBox="0 0 820 180" role="img" aria-label="学习路线图">
+          <path d="M50 90 C180 20, 260 160, 390 90 S600 20, 760 90" fill="none" stroke="var(--blue)" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="50" cy="90" r="22" fill="var(--blue)"/><text x="50" y="96" text-anchor="middle" fill="#fff">1</text>
+          <circle cx="390" cy="90" r="22" fill="var(--green)"/><text x="390" y="96" text-anchor="middle" fill="#fff">2</text>
+          <circle cx="760" cy="90" r="22" fill="var(--orange)"/><text x="760" y="96" text-anchor="middle" fill="#fff">3</text>
+          <text x="50" y="145" text-anchor="middle">看懂概念</text>
+          <text x="390" y="145" text-anchor="middle">读懂代码</text>
+          <text x="760" y="145" text-anchor="middle">带着问题上课</text>
+        </svg>
+        <p>课前请先完成概念卡、流程排序和 3 道小测。完成度会自动保存在本机浏览器中。</p>
+      </section>
+      <section class="span-4">
+        <h2>课前进度</h2>
+        <div class="progress"><div data-progress-bar></div></div>
+        <p>完成度：<strong data-progress-text>0%</strong></p>
+        <label class="pill"><input type="checkbox" data-progress> 已阅读教材对应小节</label>
+        <label class="pill"><input type="checkbox" data-progress> 已打开本周示例代码</label>
+      </section>
+      <section class="span-12">
+        <h2>概念翻牌</h2>
+        <div class="cards"><div class="flip" data-progress data-front="write()" data-back="write()：请在教材或示例代码中找到它的用法。" onclick="flipCard(this)"><strong>write()</strong><span>点击查看任务</span></div>
+<div class="flip" data-progress data-front="writelines()" data-back="writelines()：请在教材或示例代码中找到它的用法。" onclick="flipCard(this)"><strong>writelines()</strong><span>点击查看任务</span></div>
+<div class="flip" data-progress data-front="Path" data-back="Path：请在教材或示例代码中找到它的用法。" onclick="flipCard(this)"><strong>Path</strong><span>点击查看任务</span></div>
+<div class="flip" data-progress data-front="backup" data-back="backup：请在教材或示例代码中找到它的用法。" onclick="flipCard(this)"><strong>backup</strong><span>点击查看任务</span></div>
+<div class="flip" data-progress data-front="输入" data-back="输入：请在教材或示例代码中找到它的用法。" onclick="flipCard(this)"><strong>输入</strong><span>点击查看任务</span></div></div>
+      </section>
+      <section class="span-6" data-step-panel data-progress>
+        <h2>流程排序</h2>
+        <p>点击下列步骤，排出你认为正确的学习或程序流程。</p>
+        <div class="step-bank"><button class="secondary" data-step-btn onclick="pickStep(this)">调试展示</button>
+<button class="secondary" data-step-btn onclick="pickStep(this)">读懂情境</button>
+<button class="secondary" data-step-btn onclick="pickStep(this)">设计算法</button>
+<button class="secondary" data-step-btn onclick="pickStep(this)">编写代码</button>
+<button class="secondary" data-step-btn onclick="pickStep(this)">拆分输入</button></div>
+        <div class="selected-steps" data-selected-steps></div>
+        <p><button onclick="checkSteps()">检查顺序</button> <button class="secondary" onclick="resetSteps()">重排</button></p>
+        <p data-step-result class="notice"></p>
+      </section>
+      <section class="span-6">
+        <h2>课前小测</h2>
+        
+        <div class="panel" data-quiz data-progress>
+          <h3>检测 1：本周“通讯录新增保存备份”需要解决什么实际问题？</h3>
+          <button class="quiz-option" data-answer="围绕“班级通讯录保存与备份”完成程序功能。">围绕“班级通讯录保存与备份”完成程序功能。</button>
+<button class="quiz-option" data-answer="围绕“班级通讯录保存与备份”完成程序功能。">需要再思考</button>
+<button class="quiz-option" data-answer="围绕“班级通讯录保存与备份”完成程序功能。">不确定</button>
+          <p data-feedback class="notice">请选择一个答案。</p>
+        </div>
+
+        <div class="panel" data-quiz data-progress>
+          <h3>检测 2：本周核心代码中最重要的知识点是什么？</h3>
+          <button class="quiz-option" data-answer="write()、writelines()、Path、backup">write()、writelines()、Path、backup</button>
+<button class="quiz-option" data-answer="write()、writelines()、Path、backup">需要再思考</button>
+<button class="quiz-option" data-answer="write()、writelines()、Path、backup">不确定</button>
+          <p data-feedback class="notice">请选择一个答案。</p>
+        </div>
+      </section>
+      <section class="span-12">
+        <h2>带着问题进课堂</h2>
+        <textarea id="preQuestions" data-save-input placeholder="写下你最想在课堂上解决的2个问题，例如：这段代码为什么要缩进？"></textarea>
+      </section>
+    </div>
+  </main>
+  <script>
+    const PAGE_ID = document.body.dataset.page;
+    const data = {"folder": "第17周_文件写入与目录管理", "week": 17, "title": "第 17 周课件要点：文件写入与目录管理", "situation": "班级通讯录保存与备份", "focus": "write()、writelines()、Path、backup", "practice": "通讯录新增保存备份", "concepts": ["write()", "writelines()", "Path", "backup", "输入"], "quiz": [{"q": "本周“通讯录新增保存备份”需要解决什么实际问题？", "options": ["围绕“班级通讯录保存与备份”完成程序功能。", "需要再思考", "不确定"], "answer": "围绕“班级通讯录保存与备份”完成程序功能。"}, {"q": "本周核心代码中最重要的知识点是什么？", "options": ["write()、writelines()、Path、backup", "需要再思考", "不确定"], "answer": "write()、writelines()、Path、backup"}], "lessons": [{"title": "第1课时：追加联系人", "code": "with open(\"contacts.txt\", \"a\", encoding=\"utf-8\") as file:\n    name = input(\"姓名：\")\n    phone = input(\"电话：\")\n    file.write(f\"{name},{phone}\\\\n\")"}, {"title": "第2课时：显示联系人", "code": "with open(\"contacts.txt\", \"r\", encoding=\"utf-8\") as file:\n    for line in file:\n        name, phone = line.strip().split(\",\")\n        print(name, phone)"}, {"title": "第3课时：创建备份目录", "code": "from pathlib import Path\nbackup_dir = Path(\"backup\")\nbackup_dir.mkdir(exist_ok=True)\nprint(\"备份目录：\", backup_dir)"}, {"title": "第4课时：复制备份文件", "code": "from pathlib import Path\nimport shutil\ncontact_file = Path(\"contacts.txt\")\nbackup_dir = Path(\"backup\")\nbackup_dir.mkdir(exist_ok=True)\nif contact_file.exists():\n    shutil.copy2(contact_file, backup_dir / contact_file.name)\n    print(\"备份完成\")"}], "steps": ["读懂情境", "拆分输入", "设计算法", "编写代码", "调试展示"]};
+    function save(key, value) { localStorage.setItem(PAGE_ID + ':' + key, JSON.stringify(value)); }
+    function load(key, fallback) { try { return JSON.parse(localStorage.getItem(PAGE_ID + ':' + key)) ?? fallback; } catch(e) { return fallback; } }
+    function updateProgress() {
+      const checks = [...document.querySelectorAll('[data-progress]')];
+      const done = checks.filter(x => x.checked || x.dataset.done === '1').length;
+      const pct = checks.length ? Math.round(done / checks.length * 100) : 0;
+      document.querySelectorAll('[data-progress-bar]').forEach(el => el.style.width = pct + '%');
+      document.querySelectorAll('[data-progress-text]').forEach(el => el.textContent = pct + '%');
+    }
+    document.addEventListener('change', e => {
+      if (e.target.matches('[data-progress]')) {
+        const state = [...document.querySelectorAll('[data-progress]')].map(x => x.checked);
+        save('progressChecks', state);
+        updateProgress();
+      }
+      if (e.target.matches('[data-save-input]')) save(e.target.id, e.target.value);
+    });
+    document.addEventListener('input', e => {
+      if (e.target.matches('[data-save-input]')) save(e.target.id, e.target.value);
+    });
+    function restore() {
+      const checks = load('progressChecks', []);
+      document.querySelectorAll('[data-progress]').forEach((el, i) => el.checked = !!checks[i]);
+      document.querySelectorAll('[data-save-input]').forEach(el => el.value = load(el.id, el.value || ''));
+      updateProgress();
+    }
+    function flipCard(el) {
+      const front = el.dataset.front, back = el.dataset.back;
+      const showingBack = el.dataset.state === 'back';
+      el.innerHTML = showingBack ? '<strong>' + front + '</strong><span>点击查看解释</span>' : '<span>' + back + '</span>';
+      el.dataset.state = showingBack ? 'front' : 'back';
+      el.dataset.done = '1';
+      updateProgress();
+    }
+    function answer(btn, answer) {
+      const wrap = btn.closest('[data-quiz]');
+      wrap.querySelectorAll('button').forEach(b => b.disabled = true);
+      if (btn.textContent.trim() === answer.trim()) {
+        btn.classList.add('correct');
+        wrap.querySelector('[data-feedback]').textContent = '答对了，继续保持。';
+      } else {
+        btn.classList.add('wrong');
+        wrap.querySelector('[data-feedback]').textContent = '再想一想，正确答案：' + answer;
+      }
+      wrap.dataset.done = '1';
+      updateProgress();
+    }
+    let picked = [];
+    function pickStep(btn, correct) {
+      picked.push(btn.textContent.trim());
+      btn.disabled = true;
+      document.querySelector('[data-selected-steps]').textContent = picked.join(' → ');
+    }
+    function resetSteps() {
+      picked = [];
+      document.querySelector('[data-selected-steps]').textContent = '';
+      document.querySelectorAll('[data-step-btn]').forEach(b => b.disabled = false);
+      document.querySelector('[data-step-result]').textContent = '';
+    }
+    function checkSteps() {
+      const right = data.steps.join('|');
+      const now = picked.join('|');
+      document.querySelector('[data-step-result]').textContent = now === right ? '顺序正确。' : '顺序还需要调整：先想清楚输入、处理、输出。';
+      if (now === right) document.querySelector('[data-step-panel]').dataset.done = '1';
+      updateProgress();
+    }
+    function showLesson(i) {
+      document.querySelectorAll('[data-lesson]').forEach((el, idx) => el.style.display = idx === i ? 'block' : 'none');
+      document.querySelectorAll('[data-tab]').forEach((el, idx) => el.classList.toggle('active', idx === i));
+    }
+    function checkKeywords() {
+      const text = document.querySelector('[data-code-edit]').value;
+      const keys = data.concepts.slice(0, 4).map(x => x.replace(/[()（）]/g, '').split(' ')[0]);
+      const hits = keys.filter(k => text.includes(k) || text.toLowerCase().includes(k.toLowerCase()));
+      document.querySelector('[data-code-result]').textContent = '已命中关键词：' + (hits.join('、') || '暂无') + '。请继续补充本周关键语句。';
+    }
+    function simulateOutput() {
+      const box = document.querySelector('[data-sim-output]');
+      box.textContent = '模拟运行：请在 Python 环境中实际运行代码。本页已记录你的设计思路。\n' +
+        '本周任务：' + data.practice + '\n' +
+        '关注点：' + data.focus;
+      box.dataset.done = '1';
+      updateProgress();
+    }
+    function scoreReflection() {
+      const values = [...document.querySelectorAll('[data-score]')].map(x => Number(x.value));
+      const avg = Math.round(values.reduce((a,b)=>a+b,0) / values.length);
+      document.querySelector('[data-score-result]').textContent = '自评分：' + avg + ' / 100。' + (avg >= 80 ? '可以挑战拓展任务。' : '建议回看课中代码并补测数据。');
+      document.querySelector('[data-score-result]').dataset.done = '1';
+      updateProgress();
+    }
+    document.querySelectorAll('.quiz-option[data-answer]').forEach(btn => {
+      btn.addEventListener('click', () => answer(btn, btn.dataset.answer));
+    });
+    restore();
+    if (document.querySelector('[data-lesson]')) showLesson(0);
+  </script>
+</body>
+</html>
