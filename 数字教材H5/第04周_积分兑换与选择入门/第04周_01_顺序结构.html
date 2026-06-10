@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第04周 顺序结构 互动学习页</title>
+  <style>
+    :root {
+      --primary: #b4315f;
+      --accent: #2f6fd9;
+      --warm: #719c22;
+      --page: #fff8fa;
+      --ink: #172033;
+      --sub: #5e6b7e;
+      --line: #d8e0ec;
+      --panel: #ffffff;
+      --soft: #f6f8fb;
+      --code: #111827;
+      --danger: #dc2626;
+      --shadow: 0 18px 42px rgba(15, 34, 63, .10);
+      --paper: #fbfcff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; line-break: strict; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,0) 320px),
+        var(--page);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3, p, li, td, th, button, a, textarea, input, .lead, .metric, .chip, .mini-card, .info-item, .explain-item, .concept-card, .task-item, .qa-item, .resource-item, .judge-card, .module-card {
+      word-break: normal;
+      overflow-wrap: break-word;
+      hyphens: none;
+    }
+    h1, h2, h3, .metric strong { text-wrap: balance; }
+    p, .lead, .mini-card, .info-item, .explain-item, .task-item, .qa-item, .resource-item, .note-panel, .activity-panel { text-wrap: pretty; }
+    a { color: inherit; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      background:
+        linear-gradient(120deg, var(--primary), var(--accent) 58%, var(--warm));
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 1px, transparent 1px 82px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.14) 0 1px, transparent 1px 64px);
+      opacity: .24;
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      max-width: 1280px;
+      margin: 0 auto;
+      min-height: 250px;
+      padding: 34px clamp(18px, 4vw, 52px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(310px, .75fr);
+      gap: 24px;
+      align-items: center;
+    }
+    .eyebrow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .eyebrow span {
+      padding: 5px 10px;
+      border: 1px solid rgba(255,255,255,.42);
+      border-radius: 999px;
+      background: rgba(255,255,255,.13);
+      font-size: 13px;
+    }
+    h1 { margin: 0; font-size: clamp(28px, 4.5vw, 52px); line-height: 1.12; letter-spacing: 0; }
+    .lead { max-width: 880px; line-height: 1.8; font-size: 16px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button, .button {
+      min-height: 40px;
+      padding: 9px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      color: #fff;
+      background: var(--primary);
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+      white-space: nowrap;
+    }
+    button:hover, .button:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .hero .button { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.42); }
+    .secondary { color: var(--ink); background: #eef2f7; border-color: var(--line); }
+    .good { background: var(--accent); }
+    .warm { background: var(--warm); }
+    .danger { background: var(--danger); }
+    .selected { background: var(--accent); color: #fff; }
+    .summary-panel {
+      border: 1px solid rgba(255,255,255,.36);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.11));
+      padding: 16px;
+      box-shadow: 0 18px 46px rgba(0,0,0,.14);
+    }
+    .summary-panel h2 { color: #fff; margin-top: 0; }
+    .metric-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .metric {
+      min-height: 58px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.34);
+      padding: 10px;
+      background: rgba(255,255,255,.16);
+      display: grid;
+      align-content: center;
+    }
+    .metric strong { display: block; font-size: clamp(16px, 1.35vw, 22px); line-height: 1.25; margin-top: 4px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 8px 20px rgba(17,24,39,.05);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px clamp(14px, 3vw, 34px);
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(260px, 2fr) auto;
+      gap: 14px;
+      align-items: center;
+    }
+    .progress {
+      height: 12px;
+      border-radius: 999px;
+      background: #e7edf5;
+      overflow: hidden;
+    }
+    .progress div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--warm));
+      transition: width .25s ease;
+    }
+    .status-chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; min-width: 0; }
+    .chip {
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: #eef2f7;
+      color: var(--sub);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .chip.done { background: #ecfdf3; color: #166534; border-color: #86efac; }
+    .workspace {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 22px clamp(14px, 3vw, 34px) 52px;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) 280px;
+      gap: 18px;
+      align-items: start;
+    }
+    .side-nav, .inspector {
+      position: sticky;
+      top: 72px;
+      background: linear-gradient(180deg, #fff, #f8fafc);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .side-nav { counter-reset: nav-step; }
+    .side-nav a {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 9px;
+      align-items: center;
+    }
+    .side-nav a::before {
+      counter-increment: nav-step;
+      content: "0" counter(nav-step);
+      min-height: 28px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      background: #eef4ff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .side-nav a {
+      padding: 10px 11px;
+      border-radius: 7px;
+      text-decoration: none;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .side-nav a:hover, .side-nav a.active { background: #eef4ff; color: var(--primary); }
+    .side-nav a.active::before { color: #fff; background: var(--primary); }
+    .main-flow { display: grid; gap: 16px; }
+    .main-flow, section, .side-nav, .inspector, .info-item, .explain-item, .concept-card, .task-item, .qa-item, .resource-item, .judge-card, .module-card { min-width: 0; }
+    section {
+      position: relative;
+      overflow: visible;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    section::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: linear-gradient(180deg, var(--primary), var(--accent));
+    }
+    .section-head {
+      margin: -2px 0 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #edf1f7;
+    }
+    .section-head span { color: var(--primary); font-size: 13px; font-weight: 800; }
+    h2 { margin: 4px 0 8px; font-size: 22px; letter-spacing: 0; }
+    h3 { margin: 0 0 8px; font-size: 16px; }
+    p { line-height: 1.75; }
+    .grid-2, .grid-3, .resource-grid, .task-grid, .qa-grid, .card-grid, .judge-list, .module-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .info-item, .explain-item, .concept-card, .task-item, .qa-item, .resource-item, .judge-card, .module-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--paper);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+    }
+    .info-item { border-left: 5px solid var(--primary); }
+    .explain-item { border-left: 5px solid var(--accent); }
+    .concept-card { cursor: pointer; min-height: 118px; display: grid; align-content: center; }
+    .concept-card strong { color: var(--primary); font-size: 18px; }
+    .concept-card.active { background: #fff7ed; border-color: #fed7aa; }
+    .lesson-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .lesson-tabs button, .quiz-option, .step-pill { white-space: normal; text-align: left; }
+    .lesson-tabs button.active { background: var(--accent); }
+    .code-layout, .activity-layout, .debug-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
+      gap: 14px;
+      border: 1px solid #dbe4f0;
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fbff;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .code-layout > *, .activity-layout > *, .debug-layout > * { min-width: 0; max-width: 100%; }
+    .code-lines, pre {
+      margin: 0;
+      min-height: 260px;
+      overflow: auto;
+      border-radius: 8px;
+      padding: 12px;
+      color: #d1fae5;
+      background: var(--code);
+      line-height: 1.55;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    .code-line {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .code-line span:last-child { white-space: pre; overflow-wrap: normal; }
+    .code-line:hover, .code-line.active { background: rgba(255,255,255,.12); }
+    .ln { color: #93c5fd; text-align: right; user-select: none; }
+    .note-panel, .activity-panel {
+      min-height: 260px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+    }
+    textarea, input {
+      width: 100%;
+      font: inherit;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      padding: 12px;
+      resize: vertical;
+    }
+    textarea { min-height: 190px; line-height: 1.55; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+    .feedback {
+      min-height: 44px;
+      padding: 12px;
+      border-radius: 7px;
+      background: #fff8ed;
+      border-left: 5px solid var(--warm);
+    }
+    .step-bank, .flow-track {
+      min-height: 170px;
+      padding: 12px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .step-pill {
+      display: inline-flex;
+      margin: 5px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: #fff;
+      border: 1px solid var(--line);
+      cursor: grab;
+    }
+    .slot {
+      display: flex;
+      align-items: center;
+      min-height: 42px;
+      margin: 7px 0;
+      padding: 9px 10px;
+      border-radius: 7px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .slot .num { min-width: 26px; color: var(--primary); font-weight: 800; }
+    .container-visual { display: flex; flex-wrap: wrap; gap: 10px; min-height: 76px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
+    .data-box { min-width: 86px; min-height: 56px; display: grid; place-items: center; border-radius: 8px; border: 1px solid #bdd2ff; background: #eef4ff; text-align: center; padding: 8px; }
+    .data-box.active { background: #ecfdf3; border-color: #86efac; box-shadow: 0 0 0 3px rgba(22,163,74,.14); }
+    .index-rail { display: flex; gap: 10px; min-height: 24px; margin-bottom: 8px; color: var(--sub); font-size: 13px; }
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 8px 0;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .quiz-option.correct { border-color: var(--accent); background: #ecfdf3; }
+    .quiz-option.wrong { border-color: var(--danger); background: #fff1f2; }
+    .answer { display: none; margin-top: 10px; padding: 10px; border-radius: 7px; background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .answer.show { display: block; }
+    table { width: 100%; border-collapse: collapse; border-radius: 8px; overflow: hidden; }
+    th, td { border: 1px solid var(--line); padding: 9px; text-align: left; vertical-align: top; }
+    th { background: #eef4ff; color: var(--primary); }
+    td input { min-height: 34px; padding: 6px 8px; }
+    .inspector h3 { margin-top: 12px; }
+    .inspector-list { display: grid; gap: 8px; }
+    .mini-card { padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: #f8fafc; }
+    .quality-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .quality-pill {
+      min-height: 70px;
+      border-radius: 8px;
+      padding: 11px;
+      border: 1px solid rgba(255,255,255,.36);
+      background: rgba(255,255,255,.14);
+    }
+    .quality-pill strong { display: block; font-size: 18px; line-height: 1.3; margin-top: 3px; }
+    .quality-grid, .phase-track, .rubric-grid, .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .quality-card, .phase-card, .rubric-card, .evidence-card {
+      position: relative;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+    .quality-card { border-top: 4px solid var(--primary); }
+    .phase-card { border-top: 4px solid var(--accent); }
+    .rubric-card { border-top: 4px solid var(--warm); }
+    .evidence-card { background: linear-gradient(180deg, #fff, #f8fbff); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 12px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #eef4ff;
+      color: var(--primary);
+      border: 1px solid #d7e4ff;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .rating-row {
+      display: grid;
+      grid-template-columns: minmax(110px, 1fr) repeat(4, auto);
+      gap: 8px;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #edf1f7;
+    }
+    .rating-row:last-child { border-bottom: 0; }
+    .rating-row label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .evidence-output {
+      min-height: 120px;
+      margin-top: 12px;
+      white-space: pre-wrap;
+      color: #d1fae5;
+      background: var(--code);
+      border-radius: 8px;
+      padding: 12px;
+      overflow: auto;
+    }
+    .resource-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .resource-stat {
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+    }
+    .resource-stat strong { display: block; color: var(--primary); font-size: 18px; }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 50;
+      max-width: 320px;
+      padding: 13px 15px;
+      border-radius: 8px;
+      background: #111827;
+      color: #fff;
+      box-shadow: 0 18px 34px rgba(0,0,0,.2);
+      transform: translateY(120%);
+      transition: transform .22s ease;
+    }
+    .toast.show { transform: translateY(0); }
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; padding-left: 12px; padding-right: 12px; }
+      .side-nav, .inspector { position: static; }
+      .topbar-inner, .hero-inner, .code-layout, .activity-layout, .debug-layout { grid-template-columns: 1fr; }
+      .status-chips { justify-content: flex-start; }
+      section { padding: 16px; }
+      .code-layout, .activity-layout, .debug-layout { padding: 10px; }
+    }
+    @media (max-width: 560px) {
+      body { overflow-x: hidden; }
+      .hero-inner { min-height: auto; padding: 28px 20px 32px; }
+      h1 { font-size: clamp(30px, 11vw, 42px); overflow-wrap: anywhere; }
+      .hero-actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .hero-actions .button { padding-left: 10px; padding-right: 10px; }
+      .topbar-inner { grid-template-columns: 1fr; }
+      .status-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+      .chip { flex: 0 0 auto; }
+      .grid-2, .grid-3, .resource-grid, .task-grid, .qa-grid, .card-grid, .judge-list, .module-board { grid-template-columns: 1fr; }
+      .metric-row { grid-template-columns: 1fr; }
+      .quality-strip, .quality-grid, .phase-track, .rubric-grid, .evidence-grid { grid-template-columns: 1fr; }
+      .rating-row { grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
+      .rating-row > span { grid-column: 1 / -1; font-weight: 700; }
+    }
+  </style>
+</head>
+<body data-studio="true">
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow"><span>第 04 周</span><span>积分兑换与选择入门</span><span>代码实验</span></div>
+        <h1>顺序结构</h1>
+        <p class="lead">代码像台阶一样从上到下执行</p>
+        <div class="hero-actions">
+          <a class="button" href="../index.html">返回学习中心</a>
+          <a class="button" href="#overview">开始学习</a>
+        </div>
+      </div>
+      <div class="summary-panel">
+        <h2>学习概览</h2>
+        <p>情境：校园环保积分兑换系统</p>
+        <div class="metric-row">
+          <div class="metric"><span>实践任务</span><strong>真实任务</strong></div>
+          <div class="metric"><span>互动方式</span><strong>代码实验</strong></div>
+          <div class="metric"><span>学习阶段</span><strong>三段闭环</strong></div>
+        </div>
+        <div class="quality-strip">
+          <div class="quality-pill"><span>课标导向</span><strong>任务驱动</strong></div>
+          <div class="quality-pill"><span>核心素养</span><strong>计算思维</strong></div>
+          <div class="quality-pill"><span>证据链</span><strong>过程评价</strong></div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div data-progress-text>准备开始</div>
+      <div class="progress"><div data-progress-bar></div></div>
+      <div class="status-chips" data-status-chips></div>
+    </div>
+  </div>
+  <div class="workspace">
+    <nav class="side-nav" data-nav>
+      <a class="active" href="#overview">学习定位</a>
+      <a href="#quality">精品导学</a>
+      <a href="#explain">知识精讲</a>
+      <a href="#code">代码剖析</a>
+      <a href="#activity">互动实验</a>
+      <a href="#qa">检测与练习</a>
+      <a href="#output">学习产出</a>
+    </nav>
+    <main class="main-flow">
+      <section id="overview" data-progress="overview">
+        <div class="section-head"><span>01 学习定位</span><h2>先明确任务，再进入学习</h2><p>本页把教材情境、重点难点和实践任务放在同一个学习面板中。</p></div>
+        <div class="grid-2" data-overview></div>
+        <div class="actions"><button data-action="markOverview">已理解本页任务</button></div>
+      </section>
+      <section id="quality" data-progress="quality">
+        <div class="section-head"><span>02 精品导学</span><h2>课程标准对齐与学习闭环</h2><p>把知识点放入真实任务、核心素养、职业规范和学习证据链中，支撑精品教材建设。</p></div>
+        <div class="quality-grid" data-quality-grid></div>
+        <h3>课前 · 课中 · 课后学习路径</h3>
+        <div class="phase-track" data-phase-track></div>
+        <div class="actions"><button data-action="markQuality">已完成导学确认</button></div>
+      </section>
+      <section id="explain" data-progress="explain">
+        <div class="section-head"><span>03 知识精讲</span><h2>核心知识怎么理解</h2><p>用“是什么、为什么、怎么用、易错点”的结构进行微课化讲解。</p></div>
+        <div class="grid-2" data-explain></div>
+        <h3>知识卡片</h3>
+        <div class="card-grid" data-cards></div>
+      </section>
+      <section id="code" data-progress="code">
+        <div class="section-head"><span>04 代码剖析</span><h2>点击代码行查看解释</h2><p>代码讲解保留每周真实示例，便于教师讲授和学生自学。</p></div>
+        <div class="lesson-tabs" data-lesson-tabs></div>
+        <div class="code-layout">
+          <div class="code-lines" data-code-lines></div>
+          <div class="note-panel" data-code-note>点击代码行查看讲解。</div>
+        </div>
+      </section>
+      <section id="activity" data-progress="activity">
+        <div class="section-head"><span>05 互动实验</span><h2 data-activity-title>互动学习</h2><p data-activity-desc>根据知识点类型生成对应的实验工具。</p></div>
+        <div data-activity></div>
+      </section>
+      <section id="qa" data-progress="qa">
+        <div class="section-head"><span>06 检测与练习</span><h2>课堂问答、分层任务与过程评价</h2><p>先回答问题，再对照参考答案；完成基础、提高、拓展任务，并用量规记录达成度。</p></div>
+        <div class="qa-grid" data-qa></div>
+        <h3>分层任务</h3>
+        <div class="task-grid" data-tasks></div>
+        <h3>过程性评价量规</h3>
+        <div class="rubric-grid" data-rubric></div>
+        <div class="mini-card" data-self-rating></div>
+      </section>
+      <section id="output" data-progress="output">
+        <div class="section-head"><span>07 学习产出</span><h2>测试记录、学习反思与证据包</h2><p>把运行结果、反思和达成度保存下来，形成可检查、可展示、可改进的学习证据。</p></div>
+        <div class="evidence-grid" data-evidence-cards></div>
+        <table>
+          <thead><tr><th>编号</th><th>输入数据</th><th>预期结果</th><th>实际结果</th><th>是否通过</th></tr></thead>
+          <tbody data-test-table></tbody>
+        </table>
+        <div class="actions"><button data-action="saveTest">保存测试记录</button><button class="secondary" data-action="clearTest">清空测试记录</button></div>
+        <h3>学习反思</h3>
+        <textarea data-note placeholder="写下：我理解了什么、还卡在哪里、准备如何迁移到周练习或项目中。"></textarea>
+        <div class="actions"><button data-action="saveNote">保存学习反思</button><button data-action="generateEvidence" class="good">生成学习证据摘要</button><button class="secondary" data-action="clearNote">清空反思</button></div>
+        <pre class="evidence-output" data-evidence-output>等待生成学习证据摘要...</pre>
+      </section>
+    </main>
+    <aside class="inspector">
+      <h3>学习面板</h3>
+      <div class="inspector-list">
+        <div class="mini-card"><strong>教学重点</strong><br><span data-focus></span></div>
+        <div class="mini-card"><strong>教学难点</strong><br><span data-difficulty></span></div>
+        <div class="mini-card"><strong>当前提示</strong><br><span data-current-tip>从学习定位开始。</span></div>
+        <div class="mini-card"><strong>Python 学习智能体</strong><br><a href="https://edupyai.cn" target="_blank" rel="noopener">打开 edupyai.cn</a></div>
+      </div>
+      <h3>AI 助学提示词</h3>
+      <div class="inspector-list" data-prompts></div>
+      <h3>教师导学</h3>
+      <div class="inspector-list" data-teacher-guide></div>
+      <h3>资源矩阵</h3>
+      <div class="resource-matrix" data-resource-matrix></div>
+      <h3>配套资源</h3>
+      <div class="inspector-list" data-resources></div>
+    </aside>
+  </div>
+  <div class="toast" data-toast></div>
+  <script>
+    const pageData = {"week": 4, "topic": "积分兑换与选择入门", "seq": 1, "point": "顺序结构", "form": "动画", "scene": "代码像台阶一样从上到下执行", "source": "教学进程", "mode": "code", "folder": "第04周_积分兑换与选择入门", "file": "第04周_01_顺序结构.html", "relpath": "第04周_积分兑换与选择入门/第04周_01_顺序结构.html", "modeLabel": "代码实验", "strategy": "代码剖析、代码改写、关键词检测、运行预测", "weekData": {"resourceFolder": "第04周_积分兑换与选择入门", "situation": "校园环保积分兑换系统", "focus": "顺序结构、if/else、多分支判断", "practice": "环保积分兑换系统基础版", "difficulty": "多档积分判断的条件顺序。；缩进错误对程序执行的影响。", "tasks": {"basic": ["跟写教师示范代码。", "能运行至少 2 个课时示例。"], "improve": ["修改输入项、判断条件、循环次数、数据字段或输出格式。", "完成周练习文件中的基础功能。"], "extend": ["在基础程序上增加 1 个新功能。", "记录一次调试过程。"]}, "qa": [{"q": "本周“环保积分兑换系统基础版”需要解决什么实际问题？", "a": "围绕“校园环保积分兑换系统”完成程序功能。", "tip": "先说业务需求，再落到代码实现。"}, {"q": "本周核心代码中最重要的知识点是什么？", "a": "顺序结构、if/else、多分支判断", "tip": "请学生指出代码中对应的语句。"}], "aiPrompts": ["请用中职学生能理解的话解释：顺序结构、if/else、多分支判断，并结合“校园环保积分兑换系统”举例。", "我在完成“环保积分兑换系统基础版”时遇到报错。请按“错误含义、可能原因、排查步骤”的顺序帮助我分析，不要直接给完整答案。"], "lessons": [{"title": "第1课时：顺序结构复习", "code": "name = input(\"学生姓名：\")\npoints = int(input(\"当前环保积分：\"))\nprint(\"学生：\", name)\nprint(\"当前积分：\", points)\nprint(\"准备进入积分兑换系统\")", "notes": ["这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。"]}, {"title": "第2课时：双分支判断", "code": "points = int(input(\"环保积分：\"))\nif points >= 30:\n    print(\"可以兑换校园徽章\")\nelse:\n    print(\"积分不足，请继续参加活动\")", "notes": ["这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。"]}, {"title": "第3课时：多档兑换", "code": "points = int(input(\"环保积分：\"))\nif points >= 100:\n    gift = \"文具套装\"\nelif points >= 60:\n    gift = \"环保笔记本\"\nelif points >= 30:\n    gift = \"校园徽章\"\nelse:\n    gift = \"暂不能兑换\"\nprint(\"兑换结果：\", gift)", "notes": ["这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。"]}, {"title": "第4课时：确认兑换并扣分", "code": "points = int(input(\"环保积分：\"))\nif points >= 100:\n    gift, cost = \"文具套装\", 100\nelif points >= 60:\n    gift, cost = \"环保笔记本\", 60\nelif points >= 30:\n    gift, cost = \"校园徽章\", 30\nelse:\n    gift, cost = \"暂不能兑换\", 0\nprint(\"可兑换：\", gift)\nif cost > 0 and input(\"输入 y 确认兑换：\") == \"y\":\n    print(\"兑换成功，剩余积分：\", points - cost)", "notes": ["这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。", "这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。"]}], "resources": [{"name": "课件要点", "path": "../../教学资源/第04周_积分兑换与选择入门/01_课件要点.md", "use": "用于课前导入和知识结构讲解。"}, {"name": "课堂任务单", "path": "../../教学资源/第04周_积分兑换与选择入门/02_课堂任务单.md", "use": "用于学生分层练习和课堂推进。"}, {"name": "示例代码", "path": "../../教学资源/第04周_积分兑换与选择入门/03_示例代码.py", "use": "用于代码跟写、改写和调试。"}, {"name": "课堂检测题", "path": "../../教学资源/第04周_积分兑换与选择入门/04_课堂检测题.md", "use": "用于即时问答和课末检测。"}, {"name": "测试数据", "path": "../../教学资源/第04周_积分兑换与选择入门/05_测试数据.md", "use": "用于记录输入、预期和实际结果。"}, {"name": "AI提示词", "path": "../../教学资源/第04周_积分兑换与选择入门/07_AI提示词.md", "use": "用于辅助解释和排错。"}]}, "explain": [{"title": "是什么", "body": "“顺序结构”是本周“顺序结构、if/else、多分支判断”中的一个关键知识点，用来帮助完成“环保积分兑换系统基础版”里的具体功能。"}, {"title": "为什么学", "body": "在“校园环保积分兑换系统”情境中，程序需要把真实需求转化为输入、处理和输出。本知识点就是连接业务任务和代码实现的桥梁。"}, {"title": "怎么用", "body": "先读代码，再改代码，最后用测试数据验证结果。 学生完成后要能指出它在示例代码中的位置，并能修改出自己的版本。"}, {"title": "易错提醒", "body": "不要只背语法格式，要结合测试数据检查结果。遇到报错时，先看最后一行提示，再回到相关代码行。"}], "terms": ["顺序结构", "代码像台阶一样从上到下执行", "if", "else", "多分支判断", "输入", "处理", "输出"], "termTips": {"顺序结构": "在“环保积分兑换系统基础版”中，顺序结构要和输入、处理或输出过程联系起来理解。", "代码像台阶一样从上到下执行": "在“环保积分兑换系统基础版”中，代码像台阶一样从上到下执行要和输入、处理或输出过程联系起来理解。", "if": "在“环保积分兑换系统基础版”中，if要和输入、处理或输出过程联系起来理解。", "else": "在“环保积分兑换系统基础版”中，else要和输入、处理或输出过程联系起来理解。", "多分支判断": "在“环保积分兑换系统基础版”中，多分支判断要和输入、处理或输出过程联系起来理解。", "输入": "在“环保积分兑换系统基础版”中，输入要和输入、处理或输出过程联系起来理解。", "处理": "在“环保积分兑换系统基础版”中，处理要和输入、处理或输出过程联系起来理解。", "输出": "在“环保积分兑换系统基础版”中，输出要和输入、处理或输出过程联系起来理解。"}, "stageHints": ["校园环保积分兑换系统", "顺序结构", "顺序结构、if/else、多分支判断", "代码实验", "课堂问答", "练习迁移"], "steps": ["读懂任务", "准备输入", "编写处理", "组织输出", "运行测试"], "lessons": [{"title": "第1课时：顺序结构复习", "code": "name = input(\"学生姓名：\")\npoints = int(input(\"当前环保积分：\"))\nprint(\"学生：\", name)\nprint(\"当前积分：\", points)\nprint(\"准备进入积分兑换系统\")", "notes": ["这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。"]}, {"title": "第2课时：双分支判断", "code": "points = int(input(\"环保积分：\"))\nif points >= 30:\n    print(\"可以兑换校园徽章\")\nelse:\n    print(\"积分不足，请继续参加活动\")", "notes": ["这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。"]}, {"title": "第3课时：多档兑换", "code": "points = int(input(\"环保积分：\"))\nif points >= 100:\n    gift = \"文具套装\"\nelif points >= 60:\n    gift = \"环保笔记本\"\nelif points >= 30:\n    gift = \"校园徽章\"\nelse:\n    gift = \"暂不能兑换\"\nprint(\"兑换结果：\", gift)", "notes": ["这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。"]}, {"title": "第4课时：确认兑换并扣分", "code": "points = int(input(\"环保积分：\"))\nif points >= 100:\n    gift, cost = \"文具套装\", 100\nelif points >= 60:\n    gift, cost = \"环保笔记本\", 60\nelif points >= 30:\n    gift, cost = \"校园徽章\", 30\nelse:\n    gift, cost = \"暂不能兑换\", 0\nprint(\"可兑换：\", gift)\nif cost > 0 and input(\"输入 y 确认兑换：\") == \"y\":\n    print(\"兑换成功，剩余积分：\", points - cost)", "notes": ["这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行控制分支走向。请判断条件成立和不成立时分别执行什么。", "这一行进行赋值或计算，先看右边表达式，再把结果保存到左边变量。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。", "这一行从键盘获取输入。注意 input() 得到的通常是字符串。", "这一行负责输出结果，学生要观察屏幕显示内容是否符合任务要求。"]}], "practiceCode": "name = input(\"学生姓名：\")\npoints = int(input(\"当前环保积分：\"))\nprint(\"学生：\", name)\nprint(\"当前积分：\", points)\nprint(\"准备进入积分兑换系统\")", "debug": {"wrong": "print(\"开始学习 Python)\nprint(\"继续运行\")", "fixed": "print(\"开始学习 Python\")\nprint(\"继续运行\")", "answer": "字符串引号没有成对出现", "options": ["字符串引号没有成对出现", "变量名必须全部大写", "代码行数太少", "程序不能包含中文"]}, "judges": [{"text": "学习“顺序结构”时，需要结合代码和任务情境理解。", "right": true}, {"text": "只要把概念背下来，不运行、不测试也算掌握。", "right": false}, {"text": "完成本页后，应能写出一个小例子或说明一个应用场景。", "right": true}], "projectModules": ["需求分析", "数据设计", "功能函数", "主菜单", "运行测试", "展示说明"], "qa": [{"q": "本周“环保积分兑换系统基础版”需要解决什么实际问题？", "a": "围绕“校园环保积分兑换系统”完成程序功能。", "tip": "先说业务需求，再落到代码实现。"}, {"q": "本周核心代码中最重要的知识点是什么？", "a": "顺序结构、if/else、多分支判断", "tip": "请学生指出代码中对应的语句。"}], "tasks": {"basic": ["跟写教师示范代码。", "能运行至少 2 个课时示例。"], "improve": ["修改输入项、判断条件、循环次数、数据字段或输出格式。", "完成周练习文件中的基础功能。"], "extend": ["在基础程序上增加 1 个新功能。", "记录一次调试过程。"]}, "aiPrompts": ["请用中职学生能理解的话解释：顺序结构、if/else、多分支判断，并结合“校园环保积分兑换系统”举例。", "我在完成“环保积分兑换系统基础版”时遇到报错。请按“错误含义、可能原因、排查步骤”的顺序帮助我分析，不要直接给完整答案。", "我正在学习“顺序结构”，请像中职 Python 学习教练一样，先追问我的思路，再给调试提示，不要直接给完整答案。"], "resources": [{"name": "课件要点", "path": "../../教学资源/第04周_积分兑换与选择入门/01_课件要点.md", "use": "用于课前导入和知识结构讲解。"}, {"name": "课堂任务单", "path": "../../教学资源/第04周_积分兑换与选择入门/02_课堂任务单.md", "use": "用于学生分层练习和课堂推进。"}, {"name": "示例代码", "path": "../../教学资源/第04周_积分兑换与选择入门/03_示例代码.py", "use": "用于代码跟写、改写和调试。"}, {"name": "课堂检测题", "path": "../../教学资源/第04周_积分兑换与选择入门/04_课堂检测题.md", "use": "用于即时问答和课末检测。"}, {"name": "测试数据", "path": "../../教学资源/第04周_积分兑换与选择入门/05_测试数据.md", "use": "用于记录输入、预期和实际结果。"}, {"name": "AI提示词", "path": "../../教学资源/第04周_积分兑换与选择入门/07_AI提示词.md", "use": "用于辅助解释和排错。"}, {"name": "学习智能体使用卡", "path": "../../教学资源/第04周_积分兑换与选择入门/11_学习智能体使用卡.md", "use": "连接 https://edupyai.cn，用于课前提问、课中调试和课后拓展。"}], "testSuggestions": [{"input": "环保积分兑换系统基础版基础输入", "expect": "程序能正常运行并输出结果"}, {"input": "边界或特殊输入", "expect": "程序能给出合理提示或结果"}, {"input": "自己设计的一组数据", "expect": "结果与手工分析一致"}]};
+    const pageId = `studio-h5-${pageData.week}-${pageData.seq}`;
+    const done = new Set(JSON.parse(localStorage.getItem(pageId + ':done') || '[]'));
+    let pickedSteps = [];
+    let containerState = [];
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function saveDone(key) {
+      done.add(key);
+      localStorage.setItem(pageId + ':done', JSON.stringify([...done]));
+      updateProgress();
+    }
+    function updateProgress() {
+      const keys = [...document.querySelectorAll('[data-progress]')].map(x => x.dataset.progress);
+      const count = keys.filter(k => done.has(k)).length;
+      const pct = keys.length ? Math.round(count / keys.length * 100) : 0;
+      document.querySelector('[data-progress-bar]').style.width = pct + '%';
+      document.querySelector('[data-progress-text]').textContent = `学习进度 ${count} / ${keys.length}，完成度 ${pct}%`;
+      document.querySelector('[data-status-chips]').innerHTML = keys.map(k => `<span class="chip ${done.has(k) ? 'done' : ''}">${label(k)}</span>`).join('');
+    }
+    function label(key) {
+      return {overview:'定位', quality:'导学', explain:'精讲', code:'代码', activity:'互动', qa:'检测', output:'产出'}[key] || key;
+    }
+    function qualityProfile() {
+      const wd = pageData.weekData || {};
+      const practice = wd.practice || pageData.point;
+      const focus = wd.focus || pageData.point;
+      const difficulty = wd.difficulty || '结合代码完成运行、调试和表达。';
+      const scene = wd.situation || pageData.scene || '真实学习任务';
+      const terms = (pageData.terms || []).slice(0, 4).join('、') || pageData.point;
+      return {
+        standard: `能围绕“${practice}”识别问题需求，运用“${focus}”完成简单程序设计、运行验证和结果表达。`,
+        literacy: `重点发展计算思维、数字化学习与问题解决能力；能把“${terms}”用于分析、实现和调试。`,
+        value: `结合“${scene}”培养规范编码、诚实记录、合作交流和服务真实场景的职业态度。`,
+        difficulty,
+        phases: [
+          ['课前预习', `阅读教材情境，标出“${pageData.point}”相关关键词，尝试预测程序输入、处理和输出。`],
+          ['课中探究', `跟随代码剖析和互动实验完成任务，把错误现象、修改依据和运行结果记录下来。`],
+          ['课后迁移', `完成分层任务与学习证据摘要，将本知识点迁移到周练习或项目作品中。`]
+        ],
+        rubric: [
+          ['知识理解', `能解释“${pageData.point}”的作用，并说清与任务的关系。`],
+          ['代码实现', '能独立完成示例改写、运行测试和基本调试。'],
+          ['问题解决', `能围绕“${practice}”补充测试样例并验证结果。`],
+          ['学习表达', '能用规范语言记录过程、反思问题并说明改进方向。']
+        ]
+      };
+    }
+    function resourceStats() {
+      const groups = [
+        ['课件', '课件'],
+        ['任务单', '任务'],
+        ['代码', '代码'],
+        ['检测', '检测'],
+        ['评价', '评价'],
+        ['AI', 'AI'],
+        ['智能体', '智能体']
+      ];
+      return groups.map(([name, key]) => [name, (pageData.resources || []).filter(r => `${r.name}${r.path}`.includes(key)).length]);
+    }
+    function toast(text) {
+      const box = document.querySelector('[data-toast]');
+      box.textContent = text;
+      box.classList.add('show');
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => box.classList.remove('show'), 2200);
+    }
+    function initOverview() {
+      const wd = pageData.weekData || {};
+      document.querySelector('[data-focus]').textContent = wd.focus || pageData.point;
+      document.querySelector('[data-difficulty]').textContent = wd.difficulty || '结合代码完成运行和调试。';
+      document.querySelector('[data-overview]').innerHTML = [
+        ['教材情境', wd.situation || pageData.scene],
+        ['实践任务', wd.practice || pageData.point],
+        ['教学重点', wd.focus || pageData.point],
+        ['教学难点', wd.difficulty || '结合代码完成运行和调试。']
+      ].map(([t,b]) => `<div class="info-item"><h3>${escapeHtml(t)}</h3><p>${escapeHtml(b)}</p></div>`).join('');
+    }
+    function initQuality() {
+      const profile = qualityProfile();
+      document.querySelector('[data-quality-grid]').innerHTML = [
+        ['课程标准对齐', profile.standard, ['任务驱动','真实情境','运行验证']],
+        ['核心素养目标', profile.literacy, ['计算思维','数字化学习','问题解决']],
+        ['职业素养融入', profile.value, ['规范意识','证据记录','合作表达']]
+      ].map(([title, body, badges]) => `<div class="quality-card"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p><div class="badge-row">${badges.map(b => `<span class="badge">${escapeHtml(b)}</span>`).join('')}</div></div>`).join('');
+      document.querySelector('[data-phase-track]').innerHTML = profile.phases.map(([title, body], i) => `<div class="phase-card"><h3>${i + 1}. ${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p><label><input type="checkbox" data-phase-check> 已完成</label></div>`).join('');
+      document.querySelectorAll('[data-phase-check]').forEach(box => box.addEventListener('change', () => {
+        const checked = document.querySelectorAll('[data-phase-check]:checked').length;
+        document.querySelector('[data-current-tip]').textContent = `导学路径已完成 ${checked} / 3 项。`;
+        if (checked >= 2) saveDone('quality');
+      }));
+    }
+    function initExplain() {
+      document.querySelector('[data-explain]').innerHTML = (pageData.explain || []).map(x => `<div class="explain-item"><h3>${escapeHtml(x.title)}</h3><p>${escapeHtml(x.body)}</p></div>`).join('');
+      document.querySelector('[data-cards]').innerHTML = (pageData.terms || []).map(term => `<div class="concept-card" data-term="${escapeHtml(term)}"><strong>${escapeHtml(term)}</strong><p>点击查看应用提示</p></div>`).join('');
+      document.querySelectorAll('[data-term]').forEach(card => card.addEventListener('click', () => {
+        const term = card.dataset.term;
+        card.classList.toggle('active');
+        card.innerHTML = card.classList.contains('active')
+          ? `<strong>${escapeHtml(term)}</strong><p>${escapeHtml(pageData.termTips?.[term] || `把“${term}”放回任务情境中理解。`)}</p>`
+          : `<strong>${escapeHtml(term)}</strong><p>点击查看应用提示</p>`;
+        document.querySelector('[data-current-tip]').textContent = `正在学习：${term}`;
+        saveDone('explain');
+      }));
+    }
+    function initCode() {
+      const tabs = document.querySelector('[data-lesson-tabs]');
+      const lessons = pageData.lessons || [];
+      tabs.innerHTML = lessons.map((lesson, i) => `<button class="${i === 0 ? 'active' : ''}" data-lesson="${i}">${escapeHtml(lesson.title)}</button>`).join('');
+      tabs.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+        tabs.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        renderLesson(Number(btn.dataset.lesson));
+      }));
+      renderLesson(0);
+    }
+    function renderLesson(index) {
+      const lesson = (pageData.lessons || [])[index] || {title:'示例代码', code:'print("Python")', notes:['观察输出']};
+      const lines = lesson.code.split('\n');
+      const box = document.querySelector('[data-code-lines]');
+      box.innerHTML = lines.map((line, i) => `<div class="code-line" data-line="${i}"><span class="ln">${i + 1}</span><span>${escapeHtml(line || ' ')}</span></div>`).join('');
+      document.querySelector('[data-code-note]').innerHTML = `<h3>${escapeHtml(lesson.title)}</h3><p>点击左侧代码行查看作用。</p>`;
+      box.querySelectorAll('.code-line').forEach(el => el.addEventListener('click', () => {
+        box.querySelectorAll('.code-line').forEach(x => x.classList.remove('active'));
+        el.classList.add('active');
+        const i = Number(el.dataset.line);
+        document.querySelector('[data-code-note]').innerHTML = `<h3>第 ${i + 1} 行</h3><p>${escapeHtml(lesson.notes?.[i] || '结合上下文理解这一行。')}</p>`;
+        document.querySelector('[data-current-tip]').textContent = '代码剖析已更新。';
+        saveDone('code');
+      }));
+    }
+    function initActivity() {
+      const title = document.querySelector('[data-activity-title]');
+      const desc = document.querySelector('[data-activity-desc]');
+      title.textContent = pageData.modeLabel || '互动实验';
+      desc.textContent = pageData.strategy || '完成本知识点的互动练习。';
+      const zone = document.querySelector('[data-activity]');
+      if (pageData.mode === 'flow') return activityFlow(zone);
+      if (pageData.mode === 'debug') return activityDebug(zone);
+      if (pageData.mode === 'container') return activityContainer(zone);
+      if (pageData.mode === 'compare') return activityCompare(zone);
+      if (pageData.mode === 'project') return activityProject(zone);
+      return activityCode(zone);
+    }
+    function activityCode(zone) {
+      zone.innerHTML = `<div class="activity-layout"><textarea data-lab-code></textarea><div class="activity-panel"><h3>代码分析</h3><p>点击“分析结构”后，系统会从关键词、输入、处理、输出角度给出提示。</p><div class="actions"><button data-action="analyzeCode">分析结构</button><button class="good" data-action="simulateCode">模拟运行</button><button class="secondary" data-action="resetLabCode">恢复示例</button></div><pre data-lab-output>等待分析...</pre></div></div>`;
+      zone.querySelector('[data-lab-code]').value = pageData.practiceCode || pageData.lessons?.[0]?.code || '';
+    }
+    function activityFlow(zone) {
+      zone.innerHTML = `<div class="activity-layout"><div class="step-bank" data-step-bank></div><div><div class="flow-track" data-flow-track></div><div class="actions"><button data-action="checkFlow">检查流程</button><button class="secondary" data-action="resetFlow">重排</button></div><p class="feedback" data-flow-feedback>点击或拖动步骤到右侧流程轨道。</p></div></div>`;
+      const bank = zone.querySelector('[data-step-bank]');
+      const track = zone.querySelector('[data-flow-track]');
+      (pageData.steps || []).forEach((_, i) => track.innerHTML += `<div class="slot" data-slot="${i}"><span class="num">${i + 1}</span><span class="slot-text">等待步骤</span></div>`);
+      [...(pageData.steps || [])].reverse().forEach(step => {
+        const pill = document.createElement('span');
+        pill.className = 'step-pill';
+        pill.draggable = true;
+        pill.textContent = step;
+        pill.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', step));
+        pill.addEventListener('click', () => placeStep(step));
+        bank.appendChild(pill);
+      });
+      track.querySelectorAll('.slot').forEach(slot => {
+        slot.addEventListener('dragover', e => e.preventDefault());
+        slot.addEventListener('drop', e => { e.preventDefault(); placeStep(e.dataTransfer.getData('text/plain')); });
+      });
+    }
+    function placeStep(step) {
+      if (pickedSteps.includes(step)) return;
+      pickedSteps.push(step);
+      const slot = document.querySelector(`[data-slot="${pickedSteps.length - 1}"] .slot-text`);
+      if (slot) slot.textContent = step;
+    }
+    function activityDebug(zone) {
+      zone.innerHTML = `<div class="debug-layout"><div><h3>问题代码</h3><pre>${escapeHtml(pageData.debug?.wrong || '')}</pre></div><div><h3>诊断面板</h3><div data-debug-options></div><h3>修复代码</h3><pre>${escapeHtml(pageData.debug?.fixed || '')}</pre><p class="feedback" data-debug-feedback>选择最可能的错误原因。</p></div></div>`;
+      const opts = zone.querySelector('[data-debug-options]');
+      (pageData.debug?.options || []).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'secondary';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          const ok = opt === pageData.debug.answer;
+          btn.classList.add(ok ? 'selected' : 'warm');
+          zone.querySelector('[data-debug-feedback]').textContent = ok ? '判断正确，请对照修复代码说明修改位置。' : '还需要继续观察错误现象和代码位置。';
+          if (ok) saveDone('activity');
+        });
+        opts.appendChild(btn);
+      });
+    }
+    function activityContainer(zone) {
+      zone.innerHTML = `<div class="index-rail" data-index-rail></div><div class="container-visual" data-container-visual></div><div class="actions"><button data-action="addData">加入数据</button><button data-action="removeData">移除数据</button><button class="good" data-action="visitData">遍历演示</button><button class="secondary" data-action="resetData">复位</button></div><p class="feedback" data-container-feedback>先加入数据，再观察索引和遍历过程。</p>`;
+      renderContainer();
+    }
+    function renderContainer(active = -1) {
+      const visual = document.querySelector('[data-container-visual]');
+      const rail = document.querySelector('[data-index-rail]');
+      if (!visual) return;
+      visual.innerHTML = '';
+      rail.innerHTML = '';
+      if (!containerState.length) {
+        visual.innerHTML = '<span class="chip">暂无数据</span>';
+        return;
+      }
+      containerState.forEach((item, i) => {
+        rail.innerHTML += `<span class="chip">索引 ${i}</span>`;
+        visual.innerHTML += `<div class="data-box ${i === active ? 'active' : ''}">${escapeHtml(item)}</div>`;
+      });
+    }
+    function activityCompare(zone) {
+      zone.innerHTML = `<div class="judge-list">${(pageData.judges || []).map(j => `<div class="judge-card" data-right="${j.right}"><p>${escapeHtml(j.text)}</p><button data-value="true">正确</button><button class="secondary" data-value="false">需要修正</button></div>`).join('')}</div><p class="feedback" data-judge-feedback>完成全部判断后自动记录。</p>`;
+      zone.querySelectorAll('.judge-card button').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.judge-card');
+        const ok = String(card.dataset.right) === btn.dataset.value;
+        btn.classList.add(ok ? 'selected' : 'warm');
+        card.querySelectorAll('button').forEach(b => b.disabled = true);
+        if ([...zone.querySelectorAll('.judge-card')].every(c => c.querySelector('button:disabled'))) saveDone('activity');
+      }));
+    }
+    function activityProject(zone) {
+      const modules = pageData.projectModules || ['需求分析','数据设计','功能函数','主菜单','运行测试','展示说明'];
+      zone.innerHTML = `<div class="module-board">${modules.map(m => `<div class="module-card"><h3>${escapeHtml(m)}</h3><p>确认该模块在项目中的职责。</p><button class="secondary" data-module="${escapeHtml(m)}">加入看板</button></div>`).join('')}</div><div class="progress" style="margin-top:12px"><div data-project-progress></div></div><p class="feedback" data-project-feedback>加入至少 4 个模块完成项目结构设计。</p>`;
+      zone.querySelectorAll('[data-module]').forEach(btn => btn.addEventListener('click', () => {
+        btn.classList.toggle('selected');
+        const count = zone.querySelectorAll('button.selected').length;
+        const pct = Math.round(count / modules.length * 100);
+        zone.querySelector('[data-project-progress]').style.width = pct + '%';
+        zone.querySelector('[data-project-feedback]').textContent = `已加入 ${count} / ${modules.length} 个模块。`;
+        if (count >= 4) saveDone('activity');
+      }));
+    }
+    function initQA() {
+      document.querySelector('[data-qa]').innerHTML = (pageData.qa || []).map((q, i) => `<div class="qa-item"><h3>问题 ${i + 1}</h3><p>${escapeHtml(q.q)}</p><button class="secondary" data-answer="${i}">查看参考回答</button><div class="answer" data-answer-box="${i}"><strong>参考回答：</strong>${escapeHtml(q.a)}<br><strong>追问点拨：</strong>${escapeHtml(q.tip)}</div></div>`).join('');
+      document.querySelectorAll('[data-answer]').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelector(`[data-answer-box="${btn.dataset.answer}"]`).classList.toggle('show');
+        saveDone('qa');
+      }));
+      const tasks = pageData.tasks || {basic:[], improve:[], extend:[]};
+      const groups = [['基础任务', tasks.basic], ['提高任务', tasks.improve], ['拓展任务', tasks.extend]];
+      document.querySelector('[data-tasks]').innerHTML = groups.map(([title, items]) => `<div class="task-item"><h3>${escapeHtml(title)}</h3>${items.map(x => `<label><input type="checkbox" data-task> ${escapeHtml(x)}</label>`).join('<br>')}</div>`).join('');
+      document.querySelectorAll('[data-task]').forEach(box => box.addEventListener('change', () => saveDone('qa')));
+      const profile = qualityProfile();
+      document.querySelector('[data-rubric]').innerHTML = profile.rubric.map(([title, body]) => `<div class="rubric-card"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p></div>`).join('');
+      const saved = JSON.parse(localStorage.getItem(pageId + ':rating') || '{}');
+      document.querySelector('[data-self-rating]').innerHTML = `<h3>学生自评记录</h3>${profile.rubric.map(([title], i) => `<div class="rating-row"><span>${escapeHtml(title)}</span>${[1,2,3,4].map(v => `<label><input type="radio" name="rating-${i}" value="${v}" ${saved[i] == v ? 'checked' : ''}> ${v}</label>`).join('')}</div>`).join('')}<p class="feedback">1 表示需要帮助，4 表示能独立完成并迁移应用。</p>`;
+      document.querySelectorAll('[name^="rating-"]').forEach(input => input.addEventListener('change', () => {
+        const rating = {};
+        document.querySelectorAll('[name^="rating-"]:checked').forEach(item => rating[item.name.replace('rating-', '')] = item.value);
+        localStorage.setItem(pageId + ':rating', JSON.stringify(rating));
+        document.querySelector('[data-current-tip]').textContent = `自评已记录 ${Object.keys(rating).length} / ${profile.rubric.length} 项。`;
+        saveDone('qa');
+      }));
+    }
+    function initOutput() {
+      const saved = JSON.parse(localStorage.getItem(pageId + ':tests') || '[]');
+      const suggestions = pageData.testSuggestions || [];
+      const profile = qualityProfile();
+      document.querySelector('[data-evidence-cards]').innerHTML = [
+        ['任务作品', `围绕“${pageData.weekData?.practice || pageData.point}”形成可运行或可说明的学习产出。`],
+        ['测试记录', '至少保留 3 组输入、预期、实际和是否通过的记录。'],
+        ['反思改进', `写清“已掌握、仍困难、下一步迁移”三个方面。`]
+      ].map(([title, body]) => `<div class="evidence-card"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p></div>`).join('');
+      document.querySelector('[data-test-table]').innerHTML = [0,1,2].map(i => `<tr><td>${i + 1}</td><td><input data-test="${i}-input" value="${escapeHtml(saved[i]?.input || suggestions[i]?.input || '')}"></td><td><input data-test="${i}-expect" value="${escapeHtml(saved[i]?.expect || suggestions[i]?.expect || '')}"></td><td><input data-test="${i}-actual" value="${escapeHtml(saved[i]?.actual || '')}"></td><td><input data-test="${i}-pass" value="${escapeHtml(saved[i]?.pass || '')}"></td></tr>`).join('');
+      document.querySelector('[data-note]').value = localStorage.getItem(pageId + ':note') || '';
+      document.querySelector('[data-evidence-output]').textContent = localStorage.getItem(pageId + ':evidence') || '等待生成学习证据摘要...';
+    }
+    function initInspector() {
+      document.querySelector('[data-prompts]').innerHTML = (pageData.aiPrompts || []).map((p, i) => `<div class="mini-card"><strong>提示词 ${i + 1}</strong><br>${escapeHtml(p)}</div>`).join('');
+      document.querySelector('[data-resources]').innerHTML = (pageData.resources || []).map(r => `<div class="mini-card"><strong>${escapeHtml(r.name)}</strong><br><a href="${escapeHtml(r.path)}">打开资源</a></div>`).join('');
+      const profile = qualityProfile();
+      document.querySelector('[data-teacher-guide]').innerHTML = profile.phases.map(([title, body]) => `<div class="mini-card"><strong>${escapeHtml(title)}</strong><br>${escapeHtml(body)}</div>`).join('');
+      document.querySelector('[data-resource-matrix]').innerHTML = resourceStats().map(([name, count]) => `<div class="resource-stat"><span>${escapeHtml(name)}</span><strong>${count}</strong></div>`).join('');
+    }
+    document.addEventListener('click', event => {
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (!action) return;
+      if (action === 'markOverview') { saveDone('overview'); toast('学习任务已确认'); }
+      if (action === 'markQuality') { saveDone('quality'); toast('精品导学已确认'); }
+      if (action === 'analyzeCode') {
+        const text = document.querySelector('[data-lab-code]').value;
+        const hits = (pageData.terms || []).filter(term => text.includes(term.replace(/[()（）]/g, '').split(' ')[0]));
+        document.querySelector('[data-lab-output]').textContent = '关键词命中：' + (hits.join('、') || '暂无') + '\n建议继续观察输入、处理、输出三类语句。';
+        saveDone('activity');
+      }
+      if (action === 'simulateCode') {
+        document.querySelector('[data-lab-output]').textContent = `模拟运行：\n任务：${pageData.weekData?.practice || pageData.point}\n核心知识：${pageData.point}\n请把自己的输入样例写入测试记录。`;
+        saveDone('activity');
+      }
+      if (action === 'resetLabCode') document.querySelector('[data-lab-code]').value = pageData.practiceCode || '';
+      if (action === 'checkFlow') {
+        const ok = pickedSteps.join('|') === (pageData.steps || []).join('|');
+        document.querySelector('[data-flow-feedback]').textContent = ok ? '流程正确。' : '顺序还需要调整。';
+        if (ok) saveDone('activity');
+      }
+      if (action === 'resetFlow') { pickedSteps = []; initActivity(); }
+      if (action === 'addData') {
+        containerState.push((pageData.terms || ['数据'])[containerState.length % (pageData.terms || ['数据']).length]);
+        renderContainer(containerState.length - 1);
+        saveDone('activity');
+      }
+      if (action === 'removeData') { containerState.pop(); renderContainer(); saveDone('activity'); }
+      if (action === 'visitData') {
+        let i = 0;
+        const timer = setInterval(() => {
+          renderContainer(i);
+          i += 1;
+          if (i > containerState.length) clearInterval(timer);
+        }, 420);
+        saveDone('activity');
+      }
+      if (action === 'resetData') { containerState = []; renderContainer(); }
+      if (action === 'saveTest') {
+        const rows = [0,1,2].map(i => ({
+          input: document.querySelector(`[data-test="${i}-input"]`).value,
+          expect: document.querySelector(`[data-test="${i}-expect"]`).value,
+          actual: document.querySelector(`[data-test="${i}-actual"]`).value,
+          pass: document.querySelector(`[data-test="${i}-pass"]`).value
+        }));
+        localStorage.setItem(pageId + ':tests', JSON.stringify(rows));
+        saveDone('output');
+        toast('测试记录已保存');
+      }
+      if (action === 'clearTest') { localStorage.removeItem(pageId + ':tests'); initOutput(); }
+      if (action === 'saveNote') { localStorage.setItem(pageId + ':note', document.querySelector('[data-note]').value); saveDone('output'); toast('学习反思已保存'); }
+      if (action === 'generateEvidence') {
+        const tests = JSON.parse(localStorage.getItem(pageId + ':tests') || '[]');
+        const rating = JSON.parse(localStorage.getItem(pageId + ':rating') || '{}');
+        const note = document.querySelector('[data-note]').value.trim() || '暂未填写学习反思。';
+        const passCount = tests.filter(row => String(row.pass || '').includes('是') || String(row.pass || '').includes('通过')).length;
+        const evidence = [
+          `学习证据摘要：第 ${String(pageData.week).padStart(2, '0')} 周 - ${pageData.point}`,
+          `任务情境：${pageData.weekData?.situation || pageData.scene}`,
+          `实践任务：${pageData.weekData?.practice || pageData.point}`,
+          `测试记录：已填写 ${tests.length} 组，其中标记通过 ${passCount} 组。`,
+          `自评记录：已完成 ${Object.keys(rating).length} 项量规评价。`,
+          `学习反思：${note}`,
+          `下一步建议：把本知识点迁移到周练习或项目作品，并补充至少 1 个异常输入样例。`
+        ].join('\n');
+        document.querySelector('[data-evidence-output]').textContent = evidence;
+        localStorage.setItem(pageId + ':evidence', evidence);
+        localStorage.setItem(pageId + ':note', note);
+        saveDone('output');
+        toast('学习证据摘要已生成');
+      }
+      if (action === 'clearNote') { localStorage.removeItem(pageId + ':note'); document.querySelector('[data-note]').value = ''; }
+    });
+    function toast(text) {
+      const box = document.querySelector('[data-toast]');
+      box.textContent = text;
+      box.classList.add('show');
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => box.classList.remove('show'), 2200);
+    }
+    document.querySelectorAll('[data-nav] a').forEach(link => link.addEventListener('click', () => {
+      document.querySelectorAll('[data-nav] a').forEach(x => x.classList.remove('active'));
+      link.classList.add('active');
+    }));
+    initOverview();
+    initQuality();
+    initExplain();
+    initCode();
+    initActivity();
+    initQA();
+    initOutput();
+    initInspector();
+    updateProgress();
+  </script>
+</body>
+</html>

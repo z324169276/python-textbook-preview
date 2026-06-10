@@ -1,0 +1,74 @@
+# -*- coding: utf-8 -*-
+"""
+第09周练习：图书信息添加、删除、修改、查询
+
+任务：
+1. 使用列表保存多本图书。
+2. 使用字典保存一本图书的信息。
+3. 完成基础增删改查。
+"""
+
+
+books = []
+
+
+def add_book():
+    book = {
+        "name": input("书名："),
+        "author": input("作者："),
+        "category": input("分类：")
+    }
+    books.append(book)
+    print("图书已添加")
+
+
+def show_books():
+    if not books:
+        print("暂无图书")
+        return
+    for index, book in enumerate(books, start=1):
+        print(f"{index}. {book['name']} - {book['author']} - {book['category']}")
+
+
+def update_book():
+    show_books()
+    index = int(input("请输入要修改的序号：")) - 1
+    if 0 <= index < len(books):
+        books[index]["name"] = input("新书名：")
+        books[index]["author"] = input("新作者：")
+        books[index]["category"] = input("新分类：")
+        print("修改完成")
+    else:
+        print("序号无效")
+
+
+def delete_book():
+    show_books()
+    index = int(input("请输入要删除的序号：")) - 1
+    if 0 <= index < len(books):
+        removed = books.pop(index)
+        print("已删除：", removed["name"])
+    else:
+        print("序号无效")
+
+
+def main():
+    while True:
+        print("\n1. 添加  2. 显示  3. 修改  4. 删除  0. 退出")
+        choice = input("请选择：")
+        if choice == "1":
+            add_book()
+        elif choice == "2":
+            show_books()
+        elif choice == "3":
+            update_book()
+        elif choice == "4":
+            delete_book()
+        elif choice == "0":
+            break
+        else:
+            print("输入有误")
+
+
+if __name__ == "__main__":
+    main()
