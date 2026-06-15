@@ -3,1100 +3,1256 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python 数字教材互动学习中心</title>
+  <title>Python 数字教材 · 校园数字服务开发任务中心</title>
   <style>
-    :root { --primary:#2457d6; --accent:#0f9f78; --warm:#f0782d; --ink:#172033; --sub:#607086; --line:#d8e0ec; --page:#f6f8fb; --shadow:0 18px 42px rgba(15,34,63,.10); }
-    * { box-sizing: border-box; }
+    :root { --blue:#2563eb; --green:#16a34a; --orange:#f59e0b; --teal:#0f9f9a; --ink:#172033; --muted:#64748b; --line:#dbe5f2; --soft:#f5f8fc; --panel:#fff; --shadow:0 18px 42px rgba(15,34,63,.10); }
+    * { box-sizing:border-box; }
     html { scroll-behavior:smooth; line-break:strict; }
-    body { margin:0; color:var(--ink); background:linear-gradient(180deg,#fff,rgba(255,255,255,0) 280px), var(--page); font-family:"Microsoft YaHei", "PingFang SC", Arial, sans-serif; text-rendering:optimizeLegibility; }
-    h1,h2,h3,p,button,a,input,.metric,.lesson-card,.week-node { word-break:normal; overflow-wrap:break-word; hyphens:none; }
+    body { margin:0; color:var(--ink); background:#f6f9fd; font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif; text-rendering:optimizeLegibility; }
+    h1,h2,h3,p,a,button,input,.nav-item,.metric,.project-card,.lesson-card,.challenge-card,.evidence-item { word-break:normal; overflow-wrap:break-word; hyphens:none; }
     h1,h2,h3,.metric strong { text-wrap:balance; }
-    p,.lesson-card p { text-wrap:pretty; }
-    header { position:relative; overflow:hidden; color:#fff; background:linear-gradient(120deg, var(--primary), var(--accent) 58%, var(--warm)); }
-    header::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,transparent 1px 86px),repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1px,transparent 1px 70px); opacity:.25; }
-    .hero { position:relative; max-width:1280px; min-height:330px; margin:0 auto; padding:38px clamp(18px,4vw,54px); display:grid; grid-template-columns:1.2fr .8fr; gap:24px; align-items:end; min-width:0; }
-    .hero > *, .dashboard, .metric, .quick-links, .quick-links a { min-width:0; max-width:100%; }
-    .hero-kicker { display:inline-flex; padding:7px 11px; border:1px solid rgba(255,255,255,.42); border-radius:999px; background:rgba(255,255,255,.14); margin-bottom:14px; font-weight:800; }
-    h1 { margin:0; font-size:clamp(30px,5vw,56px); line-height:1.12; letter-spacing:0; }
-    h1 span { display:block; }
-    .hero p { line-height:1.8; max-width:850px; }
-    .quick-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
-    .quick-links a { min-height:40px; padding:9px 14px; border-radius:7px; border:1px solid rgba(255,255,255,.42); color:#fff; background:rgba(255,255,255,.16); text-decoration:none; white-space:nowrap; }
-    .dashboard { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
-    .metric { min-height:104px; padding:16px; border-radius:8px; border:1px solid rgba(255,255,255,.38); background:rgba(255,255,255,.16); box-shadow:0 18px 46px rgba(0,0,0,.12); }
-    .metric strong { display:block; font-size:clamp(28px,3vw,34px); line-height:1.15; }
-    main { max-width:1280px; margin:0 auto; padding:24px clamp(14px,3vw,34px) 52px; }
-    .quality-board, .course-map, .toolbar { border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.95); box-shadow:var(--shadow); }
-    .quality-board { padding:18px; margin-bottom:16px; }
-    .quality-board h2 { margin:0 0 6px; font-size:22px; }
-    .quality-board p { margin:0 0 14px; color:var(--sub); line-height:1.65; }
-    .quality-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
-    .quality-point { border:1px solid var(--line); border-radius:8px; padding:14px; background:#fff; border-top:4px solid var(--primary); }
-    .quality-point h3 { margin-top:0; }
-    .course-map { padding:18px; margin-bottom:16px; }
-    .course-map h2 { margin:0 0 6px; font-size:22px; }
-    .course-map p { margin:0 0 14px; color:var(--sub); line-height:1.65; }
-    .week-map { display:grid; grid-template-columns:repeat(auto-fit,minmax(116px,1fr)); gap:10px; }
-    .week-node { min-height:76px; display:grid; align-content:center; text-align:left; border:1px solid var(--line); background:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.8); }
-    .week-node strong { display:block; color:var(--primary); }
-    .week-node span { display:block; color:var(--sub); font-size:12px; margin-top:4px; }
-    .toolbar { position:sticky; top:0; z-index:5; padding:14px; backdrop-filter:blur(10px); }
-    input { width:100%; min-height:42px; padding:10px 12px; border-radius:7px; border:1px solid var(--line); font:inherit; }
+    p,.lesson-card p,.project-card p { text-wrap:pretty; }
+    a { color:inherit; text-decoration:none; }
+    .app { min-height:100vh; display:grid; grid-template-columns:196px minmax(0,1fr); }
+    .sidebar { position:sticky; top:0; height:100vh; padding:18px 14px; background:#fff; border-right:1px solid var(--line); display:grid; grid-template-rows:auto 1fr auto; gap:18px; }
+    .brand { display:flex; align-items:center; gap:10px; min-height:38px; font-weight:900; }
+    .brand-mark { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,var(--blue),#0f9f78); box-shadow:0 10px 22px rgba(37,99,235,.22); }
+    .nav { display:grid; gap:8px; align-content:start; }
+    .nav-item { min-height:42px; border-radius:8px; display:flex; align-items:center; gap:10px; padding:9px 12px; color:#22304a; font-weight:700; }
+    .nav-item.active,.nav-item:hover { color:#fff; background:var(--blue); box-shadow:0 12px 22px rgba(37,99,235,.22); }
+    .nav-icon { width:20px; height:20px; border-radius:6px; border:2px solid currentColor; display:inline-block; }
+    .side-goal,.streak { border:1px solid var(--line); border-radius:8px; padding:12px; background:#f8fbff; }
+    .side-goal strong,.streak strong { color:var(--green); }
+    .bar { height:7px; border-radius:999px; background:#dfe8f5; overflow:hidden; margin-top:8px; }
+    .bar span { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--blue),var(--green)); }
+    .content { min-width:0; }
+    .topbar { position:sticky; top:0; z-index:20; min-height:64px; display:grid; grid-template-columns:minmax(220px,1fr) minmax(320px,520px) auto; gap:16px; align-items:center; padding:12px 28px; background:rgba(255,255,255,.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+    .course-title { display:flex; gap:14px; align-items:center; font-weight:900; }
+    .course-title span { padding-left:14px; border-left:1px solid var(--line); color:#334155; font-weight:800; }
+    .search { width:100%; min-height:38px; border:1px solid var(--line); border-radius:8px; padding:9px 12px; font:inherit; background:#fff; }
+    .user { display:flex; align-items:center; gap:10px; min-width:180px; justify-content:end; }
+    .avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#dbeafe,#bfdbfe); display:grid; place-items:center; color:var(--blue); font-weight:900; }
+    .workspace { max-width:1420px; margin:0 auto; padding:24px 28px 42px; display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:18px; }
+    .main { display:grid; gap:18px; min-width:0; }
+    .panel { border:1px solid var(--line); border-radius:8px; background:var(--panel); box-shadow:var(--shadow); }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px 0; }
+    .panel-head h2 { margin:0; font-size:22px; }
+    .panel-head a { color:var(--blue); font-size:13px; font-weight:800; }
+    .overview { display:grid; grid-template-columns:minmax(0,1fr) minmax(360px,.72fr); gap:18px; align-items:start; }
+    .mission-title h1 { margin:0 0 8px; font-size:28px; line-height:1.24; letter-spacing:0; }
+    .mission-title p { margin:0; color:var(--muted); line-height:1.7; }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .metric { min-height:70px; padding:13px; border:1px solid var(--line); border-radius:8px; background:#fff; display:grid; align-content:center; }
+    .metric strong { display:block; font-size:24px; line-height:1.1; }
+    .metric span { color:var(--muted); font-size:13px; }
+    .project-map { padding:0 18px 18px; }
+    .project-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:14px; }
+    .project-card { min-height:178px; border:1px solid color-mix(in srgb, var(--project-color) 46%, #dbe5f2); border-radius:8px; padding:16px 78px 16px 16px; background:linear-gradient(135deg,color-mix(in srgb,var(--project-color) 10%,#fff),#fff); position:relative; overflow:hidden; transition:transform .16s ease, box-shadow .16s ease; }
+    .project-card:hover { transform:translateY(-2px); box-shadow:0 20px 42px rgba(15,34,63,.13); }
+    .project-card::after { content:""; position:absolute; right:8px; bottom:8px; width:76px; height:76px; border-radius:22px; background:color-mix(in srgb,var(--project-color) 12%,#fff); transform:rotate(-8deg); }
+    .project-card strong { color:var(--project-color); font-size:30px; }
+    .project-card h3 { margin:6px 0; font-size:18px; line-height:1.32; }
+    .project-card p { margin:0; color:#475569; line-height:1.58; font-size:13.5px; }
+    .project-card span { display:inline-flex; margin-top:10px; color:var(--project-color); font-weight:800; font-size:13px; }
+    .project-visual { position:absolute; right:10px; bottom:14px; width:66px; height:66px; z-index:1; overflow:hidden; }
+    .project-visual svg { width:100%; height:100%; display:block; }
+    .path { display:grid; grid-template-columns:repeat(18,minmax(34px,1fr)); gap:6px; align-items:center; margin:18px 0 8px; }
+    .path-node { aspect-ratio:1; min-width:0; border:2px solid color-mix(in srgb,var(--node-color) 42%,#fff); border-radius:50%; color:var(--node-color); background:#fff; font-weight:900; cursor:pointer; box-shadow:0 8px 18px rgba(15,34,63,.08); }
+    .current-week { display:grid; grid-template-columns:170px minmax(0,1fr) 190px; gap:12px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:8px; background:#fbfdff; }
+    .week-badge { min-height:58px; display:grid; place-items:center; border-radius:8px; color:var(--blue); background:#eef4ff; font-size:24px; font-weight:900; }
+    .week-badge span { font-size:13px; margin-left:6px; color:#64748b; }
+    .continue { min-height:40px; border:1px solid #bfd2ff; border-radius:8px; color:#fff; background:var(--blue); font:inherit; cursor:pointer; }
+    .work-grid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr); gap:18px; }
+    .code-lab,.challenge { padding:16px; }
+    .code-shell { margin-top:12px; display:grid; grid-template-columns:146px minmax(0,1fr); min-height:250px; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    .file-tree { background:#f8fbff; border-right:1px solid var(--line); padding:12px; display:grid; gap:8px; align-content:start; color:#64748b; font-size:13px; }
+    .file-tree span.active { color:var(--blue); background:#eaf1ff; border-radius:7px; padding:7px; font-weight:800; }
+    pre { margin:0; padding:16px; overflow:auto; color:#d1fae5; background:#111827; line-height:1.55; font-family:Consolas,"Courier New",monospace; }
+    .challenge-list { display:grid; gap:10px; margin-top:12px; }
+    .challenge-card { min-height:74px; border:1px solid var(--line); border-radius:8px; padding:12px; display:grid; grid-template-columns:46px minmax(0,1fr) auto; gap:12px; align-items:center; background:#fff; }
+    .challenge-icon { width:46px; height:46px; border-radius:8px; display:grid; place-items:center; color:#fff; background:var(--orange); font-weight:900; }
+    .challenge-card p { margin:2px 0 0; color:var(--muted); font-size:13px; }
+    .challenge-card button { min-height:34px; border:1px solid var(--line); border-radius:8px; color:var(--blue); background:#fff; font:inherit; cursor:pointer; }
+    .right-rail { display:grid; gap:16px; align-content:start; }
+    .rail-card { border:1px solid var(--line); border-radius:8px; background:#fff; padding:16px; box-shadow:var(--shadow); }
+    .rail-card h2 { margin:0 0 12px; font-size:18px; }
+    .evidence-ring { width:116px; height:116px; border-radius:50%; margin:0 auto 12px; display:grid; place-items:center; background:conic-gradient(var(--green) 72%,#e5edf6 0); }
+    .evidence-ring strong { width:78px; height:78px; border-radius:50%; display:grid; place-items:center; background:#fff; font-size:25px; }
+    .evidence-list { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .evidence-item { min-height:44px; padding:8px; border:1px solid var(--line); border-radius:8px; background:#f8fbff; font-size:13px; }
+    .ai-card { background:linear-gradient(135deg,#f6fbff,#fff); overflow:hidden; }
+    .ai-entry { display:grid; grid-template-columns:minmax(0,1fr) 86px; gap:10px; align-items:center; }
+    .ai-face { width:86px; height:86px; border-radius:26px; background:linear-gradient(135deg,#2563eb,#0f9f78); display:grid; place-items:center; color:#fff; font-weight:900; font-size:26px; }
+    .ai-card button { min-height:36px; border:0; border-radius:8px; color:#fff; background:var(--blue); font:inherit; cursor:pointer; padding:0 12px; }
+    .activity-feed { display:grid; gap:10px; }
+    .activity-feed p { margin:0; line-height:1.55; color:#475569; }
+    .catalog { padding:16px; }
+    .toolbar { position:sticky; top:64px; z-index:10; padding:14px; margin-top:18px; border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.95); backdrop-filter:blur(10px); }
     .filters { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-    button { min-height:38px; padding:8px 12px; border-radius:7px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; font:inherit; white-space:nowrap; }
-    button.active { color:#fff; background:var(--primary); border-color:var(--primary); }
-    button span { margin-left:6px; color:inherit; opacity:.78; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:18px; }
-    .lesson-card { min-height:230px; border:1px solid var(--line); border-radius:8px; background:#fff; box-shadow:var(--shadow); overflow:hidden; transition:transform .16s ease, box-shadow .16s ease; position:relative; min-width:0; }
-    .lesson-card::before { content:""; position:absolute; inset:0 auto 0 0; width:5px; background:linear-gradient(180deg,var(--primary),var(--accent)); }
+    .filters button { min-height:36px; padding:7px 11px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; font:inherit; }
+    .filters button.active { color:#fff; background:var(--blue); border-color:var(--blue); }
+    .filters span { margin-left:5px; opacity:.78; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:16px; }
+    .lesson-card { min-height:210px; border:1px solid var(--line); border-radius:8px; background:#fff; box-shadow:var(--shadow); overflow:hidden; position:relative; transition:transform .16s ease, box-shadow .16s ease; }
+    .lesson-card::before { content:""; position:absolute; inset:0 auto 0 0; width:5px; background:linear-gradient(180deg,var(--blue),var(--green)); }
     .lesson-card:hover { transform:translateY(-2px); box-shadow:0 22px 44px rgba(18,38,63,.14); }
-    .lesson-card a { display:grid; min-height:230px; padding:18px; color:inherit; text-decoration:none; }
-    .week { color:var(--primary); font-weight:800; font-size:13px; line-height:1.45; }
-    h3 { margin:10px 0 8px; font-size:20px; }
-    .lesson-card p { color:var(--sub); line-height:1.65; }
-    .mode { align-self:end; justify-self:start; color:var(--accent); font-weight:800; padding:6px 9px; border-radius:7px; background:#ecfdf5; }
-    .empty { display:none; padding:24px; text-align:center; color:var(--sub); }
-    @media (max-width:900px) {
-      body { overflow-x:hidden; }
-      .hero { grid-template-columns:minmax(0,1fr); min-height:auto; padding:28px 20px 32px; }
-      h1 { font-size:clamp(30px,10vw,42px); max-width:100%; overflow-wrap:anywhere; }
-      .dashboard { grid-template-columns:repeat(2, minmax(0,1fr)); }
-      main { padding-left:14px; padding-right:14px; }
-      .grid { grid-template-columns:1fr; }
-      .toolbar { position:relative; top:auto; }
-    }
-    @media (max-width:520px) {
-      .hero-kicker { max-width:100%; white-space:normal; }
-      .quick-links { display:grid; grid-template-columns:1fr; }
-      .quick-links a { padding-left:10px; padding-right:10px; text-align:center; }
-      .dashboard { grid-template-columns:1fr; }
-      .week-map { grid-template-columns:repeat(2, minmax(0,1fr)); }
-      .filters { flex-wrap:wrap; overflow-x:visible; padding-bottom:0; }
-      button { flex:0 1 auto; }
-    }
+    .lesson-card a { display:grid; min-height:210px; padding:18px; }
+    .week { color:var(--blue); font-weight:900; font-size:13px; line-height:1.45; }
+    .lesson-card h3 { margin:10px 0 8px; font-size:20px; }
+    .lesson-card p { color:var(--muted); line-height:1.65; }
+    .mode { align-self:end; justify-self:start; color:var(--green); font-weight:900; padding:6px 9px; border-radius:7px; background:#ecfdf3; }
+    .empty { display:none; padding:24px; text-align:center; color:var(--muted); }
+    @media (max-width:1180px) { .app { grid-template-columns:1fr; } .sidebar { position:relative; height:auto; grid-template-rows:auto; } .nav { grid-template-columns:repeat(4,minmax(0,1fr)); } .workspace,.overview,.work-grid { grid-template-columns:1fr; } .right-rail { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:760px) { body { overflow-x:hidden; } .topbar { grid-template-columns:1fr; padding:12px 14px; } .workspace { padding:16px 14px 34px; } .metrics,.project-grid,.right-rail,.current-week,.code-shell { grid-template-columns:1fr; } .path { grid-template-columns:repeat(6,minmax(34px,1fr)); } .nav { grid-template-columns:1fr 1fr; } .sidebar { padding:14px; } }
   </style>
+  <link rel="stylesheet" href="assets/ai-assistant.css">
 </head>
 <body>
-  <header>
-    <div class="hero">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark"></span><span>职教 · 数字教材</span></div>
+      <nav class="nav">
+        <a class="nav-item active" href="#mission"><span class="nav-icon"></span>任务中心</a>
+        <a class="nav-item" href="#map"><span class="nav-icon"></span>学习地图</a>
+        <a class="nav-item" href="#catalog"><span class="nav-icon"></span>项目任务</a>
+        <a class="nav-item" href="#lab"><span class="nav-icon"></span>代码实验室</a>
+        <a class="nav-item" href="#debug"><span class="nav-icon"></span>调试挑战</a>
+        <a class="nav-item" href="#catalog"><span class="nav-icon"></span>资源库</a>
+      </nav>
       <div>
-        <div class="hero-kicker">中职 Python · 数字教材</div>
-        <h1><span>Python 数字教材</span><span>互动学习中心</span></h1>
-        <p>这里汇总 18 周课程中的 140 个互动学习页面。新版采用学习平台式界面，围绕教材情境、知识精讲、代码剖析、互动实验、课堂检测和学习产出组织内容。</p>
-        <div class="quick-links"><a href="#catalog">进入课程地图</a><a href="#search">检索知识点</a><a href="https://edupyai.cn" target="_blank" rel="noopener">Python 学习智能体</a></div>
+        <div class="side-goal">本周学习目标<br><strong>3 / 7</strong> 个任务完成<div class="bar"><span style="width:43%"></span></div></div>
+        <div class="streak" style="margin-top:12px">连续学习<br><strong>5 天</strong></div>
       </div>
-      <div class="dashboard">
-        <div class="metric"><span>互动页面</span><strong>140</strong></div>
-        <div class="metric"><span>教学周次</span><strong>18</strong></div>
-        <div class="metric"><span>资源链接</span><strong>980</strong></div>
-        <div class="metric"><span>学习智能体</span><strong>已接入</strong></div>
-      </div>
-    </div>
-  </header>
-  <main>
-    <section class="quality-board">
-      <h2>精品数字教材建设看板</h2>
-      <p>围绕职业教育教材建设导向，把真实任务、核心素养、资源支撑、过程评价和学习证据整合到每一个知识点页面。</p>
-      <div class="quality-cards">
-        <div class="quality-point"><h3>任务驱动</h3><p>每个知识点都对应教材情境和实践任务，支持中职学生在真实问题中学习 Python。</p></div>
-        <div class="quality-point"><h3>资源一体化</h3><p>课件、任务单、示例代码、检测题、评价量规和 AI 助学提示词都在页面内聚合索引。</p></div>
-        <div class="quality-point"><h3>评价闭环</h3><p>学习进度、导学路径、分层任务、自评量规、测试记录和证据摘要形成过程性评价链。</p></div>
-        <div class="quality-point"><h3>AI 智能助学</h3><p>配套 <a href="https://edupyai.cn" target="_blank" rel="noopener">edupyai.cn</a> Python 学习智能体网站，支持学生在学习、调试和拓展任务中获得智能辅助。</p></div>
-      </div>
-    </section>
-    <section class="course-map" id="catalog">
-      <h2>18 周课程地图</h2>
-      <p>按教学进程进入对应周次，适合课前预习、课中查阅和课后复盘。</p>
-      <div class="week-map"><button class="week-node" data-week="01"><strong>第 01 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="02"><strong>第 02 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="03"><strong>第 03 周</strong><span>9 个互动页面</span></button><button class="week-node" data-week="04"><strong>第 04 周</strong><span>7 个互动页面</span></button><button class="week-node" data-week="05"><strong>第 05 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="06"><strong>第 06 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="07"><strong>第 07 周</strong><span>7 个互动页面</span></button><button class="week-node" data-week="08"><strong>第 08 周</strong><span>7 个互动页面</span></button><button class="week-node" data-week="09"><strong>第 09 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="10"><strong>第 10 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="11"><strong>第 11 周</strong><span>7 个互动页面</span></button><button class="week-node" data-week="12"><strong>第 12 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="13"><strong>第 13 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="14"><strong>第 14 周</strong><span>7 个互动页面</span></button><button class="week-node" data-week="15"><strong>第 15 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="16"><strong>第 16 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="17"><strong>第 17 周</strong><span>8 个互动页面</span></button><button class="week-node" data-week="18"><strong>第 18 周</strong><span>8 个互动页面</span></button></div>
-    </section>
-    <section class="toolbar" id="search">
-      <input data-search placeholder="搜索知识点，例如：列表、函数、文件、调试、环保积分">
-      <div class="filters"><button class="active" data-filter="all">全部<span>140</span></button><button data-filter="concept">知识卡片<span>10</span></button><button data-filter="flow">流程编排<span>5</span></button><button data-filter="code">代码实验<span>52</span></button><button data-filter="debug">诊断修复<span>16</span></button><button data-filter="container">数据模拟<span>26</span></button><button data-filter="compare">规则判断<span>9</span></button><button data-filter="project">项目看板<span>22</span></button></div>
-      <div class="filters"><button class="active" data-week="all">全部周次</button><button data-week="01">第01周</button><button data-week="02">第02周</button><button data-week="03">第03周</button><button data-week="04">第04周</button><button data-week="05">第05周</button><button data-week="06">第06周</button><button data-week="07">第07周</button><button data-week="08">第08周</button><button data-week="09">第09周</button><button data-week="10">第10周</button><button data-week="11">第11周</button><button data-week="12">第12周</button><button data-week="13">第13周</button><button data-week="14">第14周</button><button data-week="15">第15周</button><button data-week="16">第16周</button><button data-week="17">第17周</button><button data-week="18">第18周</button></div>
-    </section>
-    <div class="grid" data-grid><article class="lesson-card" data-week="01" data-mode="concept">
+    </aside>
+    <div class="content">
+      <header class="topbar">
+        <div class="course-title">Python 项目实战<span>校园数字服务开发任务中心</span></div>
+        <input class="search" data-search placeholder="搜索知识点、代码片段、任务">
+        <div class="user"><div class="avatar">学</div><div><strong>张同学</strong><br><span style="color:var(--muted);font-size:12px">二年级 · 计算机应用</span></div></div>
+      </header>
+      <div class="workspace">
+        <main class="main">
+          <section class="overview" id="mission">
+            <div class="mission-title">
+              <h1>任务总览</h1>
+              <p>欢迎回来，张同学！继续推进你的校园数字服务开发项目。你将通过 4 个大项目贯穿 18 周学习路径，把 Python 知识点转化为能运行、能测试、能展示的职业化作品。</p>
+            </div>
+            <div class="metrics">
+              <div class="metric"><span>周学习路径</span><strong>18</strong></div>
+              <div class="metric"><span>互动任务</span><strong>140</strong></div>
+              <div class="metric"><span>资源链接</span><strong>980</strong></div>
+              <div class="metric"><span>总体进度</span><strong>82%</strong></div>
+            </div>
+          </section>
+          <section class="panel project-map" id="map">
+            <div class="panel-head"><h2>项目地图：四大项目贯穿 18 周学习路径</h2><a href="#catalog">查看全部任务</a></div>
+            <div class="project-grid"><a class="project-card p1" href="第01周_初探Python编程/第01周_01_程序与生活应用.html" style="--project-color:#2563eb">
+              <strong>01</strong>
+              <h3>智慧迎新服务站</h3>
+              <p>完成新生信息管理、宿舍分配、缴费登记等迎新流程数字化。</p>
+              <div class="project-visual" aria-hidden="true"><svg viewBox="0 0 96 96" role="img" aria-label="智慧迎新服务站">
+      <rect x="16" y="18" width="48" height="58" rx="8" fill="#eaf1ff" stroke="#8fb5ff" stroke-width="2"/>
+      <rect x="28" y="30" width="48" height="54" rx="8" fill="#ffffff" stroke="#5b8def" stroke-width="2"/>
+      <path d="M38 43h28M38 55h24M38 67h18" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="23" cy="72" r="7" fill="#f7b267"/><circle cx="76" cy="74" r="8" fill="#16a34a"/>
+      <path d="M18 85c4-9 14-9 18 0M68 86c5-10 16-10 21 0" stroke="#2457d6" stroke-width="3" stroke-linecap="round"/>
+    </svg></div>
+              <span>25 个互动任务</span>
+            </a><a class="project-card p2" href="第04周_积分兑换与选择入门/第04周_01_顺序结构.html" style="--project-color:#16a34a">
+              <strong>02</strong>
+              <h3>校园环保积分平台</h3>
+              <p>设计环保行为积分规则、数据收集与可视化，助力绿色校园。</p>
+              <div class="project-visual" aria-hidden="true"><svg viewBox="0 0 96 96" role="img" aria-label="校园环保积分平台">
+      <circle cx="49" cy="48" r="31" fill="#ecfdf3" stroke="#58c98d" stroke-width="3"/>
+      <path d="M27 53c12 5 20-9 31-3 6 3 7 11 16 10" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M48 18c-5 13-1 24 9 33M22 45c16-2 26 6 32 27" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/>
+      <path d="M64 25c13 4 18 13 15 26" fill="none" stroke="#0f9f78" stroke-width="4" stroke-linecap="round"/>
+      <path d="M22 78c9-8 23-8 33-1" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+    </svg></div>
+              <span>23 个互动任务</span>
+            </a><a class="project-card p3" href="第07周_循环控制与密码系统设计/第07周_01_break结束循环.html" style="--project-color:#f59e0b">
+              <strong>03</strong>
+              <h3>图书管理工作台</h3>
+              <p>实现图书借阅、归还、查询、统计分析的一体化管理。</p>
+              <div class="project-visual" aria-hidden="true"><svg viewBox="0 0 96 96" role="img" aria-label="图书管理工作台">
+      <rect x="18" y="26" width="18" height="50" rx="4" fill="#ffedd5" stroke="#f97316" stroke-width="3"/>
+      <rect x="39" y="18" width="18" height="58" rx="4" fill="#fff7ed" stroke="#fb923c" stroke-width="3"/>
+      <rect x="60" y="30" width="18" height="46" rx="4" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="3"/>
+      <path d="M21 42h12M42 36h12M63 46h12M16 78h66" stroke="#172033" stroke-width="4" stroke-linecap="round"/>
+      <path d="M70 18c9 0 13 5 13 13" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+    </svg></div>
+              <span>45 个互动任务</span>
+            </a><a class="project-card p4" href="第13周_函数参数与工资计算/第13周_01_位置参数.html" style="--project-color:#0f9f9a">
+              <strong>04</strong>
+              <h3>工资与通讯录数据管家</h3>
+              <p>完成工资管理、通讯录维护与文件导入导出的办公数字化工具。</p>
+              <div class="project-visual" aria-hidden="true"><svg viewBox="0 0 96 96" role="img" aria-label="工资与通讯录数据管家">
+      <rect x="20" y="18" width="56" height="66" rx="9" fill="#ecfeff" stroke="#14b8a6" stroke-width="3"/>
+      <path d="M32 35h32M32 49h32M32 63h20" stroke="#0f9f9a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="67" cy="66" r="13" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
+      <circle cx="67" cy="62" r="4" fill="#2563eb"/>
+      <path d="M58 76c4-8 14-8 18 0" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+      <path d="M29 24l7 7 10-12" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+              <span>47 个互动任务</span>
+            </a></div>
+            <div class="path"><button class="path-node" data-week="01" style="--node-color:#2563eb">01</button><button class="path-node" data-week="02" style="--node-color:#2563eb">02</button><button class="path-node" data-week="03" style="--node-color:#2563eb">03</button><button class="path-node" data-week="04" style="--node-color:#16a34a">04</button><button class="path-node" data-week="05" style="--node-color:#16a34a">05</button><button class="path-node" data-week="06" style="--node-color:#16a34a">06</button><button class="path-node" data-week="07" style="--node-color:#f59e0b">07</button><button class="path-node" data-week="08" style="--node-color:#f59e0b">08</button><button class="path-node" data-week="09" style="--node-color:#f59e0b">09</button><button class="path-node" data-week="10" style="--node-color:#f59e0b">10</button><button class="path-node" data-week="11" style="--node-color:#f59e0b">11</button><button class="path-node" data-week="12" style="--node-color:#f59e0b">12</button><button class="path-node" data-week="13" style="--node-color:#0f9f9a">13</button><button class="path-node" data-week="14" style="--node-color:#0f9f9a">14</button><button class="path-node" data-week="15" style="--node-color:#0f9f9a">15</button><button class="path-node" data-week="16" style="--node-color:#0f9f9a">16</button><button class="path-node" data-week="17" style="--node-color:#0f9f9a">17</button><button class="path-node" data-week="18" style="--node-color:#0f9f9a">18</button></div>
+            <div class="current-week">
+              <div class="week-badge">第 06 周 <span>进行中</span></div>
+              <div><strong>环保积分规则与数据模型设计</strong><br><span style="color:var(--muted)">任务：设计积分规则，完成增删改查接口与测试。</span></div>
+              <a class="continue" href="第06周_循环结构/第06周_01_循环的基本思想.html" style="display:grid;place-items:center">继续学习</a>
+            </div>
+          </section>
+          <div class="work-grid">
+            <section class="panel code-lab" id="lab">
+              <div class="panel-head" style="padding:0"><h2>代码实验室</h2><a href="#catalog">更多实验</a></div>
+              <div class="code-shell">
+                <div class="file-tree"><span>campus_service/</span><span>models.py</span><span class="active">score_service.py</span><span>views.py</span><span>tests.py</span></div>
+                <pre># 环保积分计算服务
+def calc_score(user_id: int, action: str) -> int:
+    rules = {
+        "垃圾分类": 10,
+        "节约用水": 8,
+        "光盘行动": 5,
+        "低碳出行": 12
+    }
+    return rules.get(action, 0)
+
+def add_score(user, action):
+    user["score"] += calc_score(user["id"], action)
+    return user</pre>
+              </div>
+            </section>
+            <section class="panel challenge" id="debug">
+              <div class="panel-head" style="padding:0"><h2>调试挑战</h2><a href="#catalog">更多挑战</a></div>
+              <div class="challenge-list">
+                <div class="challenge-card"><div class="challenge-icon">01</div><div><strong>挑战 06-2：积分重复计算问题</strong><p>难度：三星 · 已有 236 人解决</p></div><button>去调试</button></div>
+                <div class="challenge-card"><div class="challenge-icon">02</div><div><strong>挑战 06-1：环保行为记录未保存</strong><p>难度：二星 · 已有 198 人解决</p></div><button>去调试</button></div>
+                <div class="challenge-card"><div class="challenge-icon">03</div><div><strong>挑战 05-3：积分排行边界异常</strong><p>难度：三星 · 已有 165 人解决</p></div><button>去调试</button></div>
+              </div>
+            </section>
+          </div>
+          <section class="panel catalog" id="catalog">
+            <div class="panel-head" style="padding:0 0 10px"><h2>知识点任务库</h2><a href="#mission">返回顶部</a></div>
+            <div class="toolbar">
+              <input class="search" data-search-secondary placeholder="搜索知识点，例如：列表、函数、文件、调试、环保积分">
+              <div class="filters"><button class="active" data-filter="all">全部<span>140</span></button><button data-filter="concept">知识卡片<span>10</span></button><button data-filter="flow">流程编排<span>5</span></button><button data-filter="code">代码实验<span>52</span></button><button data-filter="debug">诊断修复<span>16</span></button><button data-filter="container">数据模拟<span>26</span></button><button data-filter="compare">规则判断<span>9</span></button><button data-filter="project">项目看板<span>22</span></button></div>
+              <div class="filters"><button class="active" data-week="all">全部周次</button><button data-week="01">第01周</button><button data-week="02">第02周</button><button data-week="03">第03周</button><button data-week="04">第04周</button><button data-week="05">第05周</button><button data-week="06">第06周</button><button data-week="07">第07周</button><button data-week="08">第08周</button><button data-week="09">第09周</button><button data-week="10">第10周</button><button data-week="11">第11周</button><button data-week="12">第12周</button><button data-week="13">第13周</button><button data-week="14">第14周</button><button data-week="15">第15周</button><button data-week="16">第16周</button><button data-week="17">第17周</button><button data-week="18">第18周</button></div>
+            </div>
+            <div class="grid" data-grid><article class="lesson-card" data-week="01" data-mode="concept">
   <a href="第01周_初探Python编程/第01周_01_程序与生活应用.html">
-    <span class="week">第 01 周 · 初探 Python 编程</span>
+    <span class="week">第 01 周 · 迎新服务</span>
     <h3>程序与生活应用</h3>
     <p>用扫码签到、成绩查询、校园门禁说明“程序在解决问题”</p>
     <div class="mode">知识卡片</div>
   </a>
 </article><article class="lesson-card" data-week="01" data-mode="flow">
   <a href="第01周_初探Python编程/第01周_02_算法是解决问题的步骤.html">
-    <span class="week">第 01 周 · 初探 Python 编程</span>
+    <span class="week">第 01 周 · 迎新服务</span>
     <h3>算法是解决问题的步骤</h3>
     <p>把“制作学习名片”拆成步骤卡片，按顺序排列</p>
     <div class="mode">流程编排</div>
   </a>
 </article><article class="lesson-card" data-week="01" data-mode="compare">
   <a href="第01周_初探Python编程/第01周_03_流程图基本符号.html">
-    <span class="week">第 01 周 · 初探 Python 编程</span>
+    <span class="week">第 01 周 · 迎新服务</span>
     <h3>流程图基本符号</h3>
     <p>开始/结束、输入输出、处理、判断符号逐个出现</p>
     <div class="mode">规则判断</div>
   </a>
 </article><article class="lesson-card" data-week="01" data-mode="concept">
   <a href="第01周_初探Python编程/第01周_04_输入-处理-输出模型.html">
-    <span class="week">第 01 周 · 初探 Python 编程</span>
+    <span class="week">第 01 周 · 迎新服务</span>
     <h3>输入-处理-输出模型</h3>
     <p>三段流水线：键盘输入、程序处理、屏幕输出</p>
     <div class="mode">知识卡片</div>
   </a>
 </article><article class="lesson-card" data-week="01" data-mode="code">
   <a href="第01周_初探Python编程/第01周_05_Python文件新建_保存_运行.html">
-    <span class="week">第 01 周 · 初探 Python 编程</span>
+    <span class="week">第 01 周 · 迎新服务</span>
     <h3>Python 文件新建、保存、运行</h3>
     <p>从新建 `.py` 文件到运行第一个程序</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="01" data-mode="code">
   <a href="第01周_初探Python编程/第01周_06_print()输出文字.html">
-    <span class="week">第 01 周 · 初探 Python 编程</span>
+    <span class="week">第 01 周 · 迎新服务</span>
     <h3>`print()` 输出文字</h3>
     <p>一行代码对应一行屏幕输出</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="01" data-mode="code">
   <a href="第01周_初探Python编程/第01周_07_input()获取键盘输入.html">
-    <span class="week">第 01 周 · 初探 Python 编程</span>
+    <span class="week">第 01 周 · 迎新服务</span>
     <h3>`input()` 获取键盘输入</h3>
     <p>学生输入姓名后变量接收并输出</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="01" data-mode="debug">
   <a href="第01周_初探Python编程/第01周_08_报错定位初体验.html">
-    <span class="week">第 01 周 · 初探 Python 编程</span>
+    <span class="week">第 01 周 · 迎新服务</span>
     <h3>报错定位初体验</h3>
     <p>展示少引号、中文括号等错误，读报错最后一行</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="02" data-mode="compare">
   <a href="第02周_基础语法元素/第02周_01_常量与变量的区别.html">
-    <span class="week">第 02 周 · 基础语法元素</span>
+    <span class="week">第 02 周 · 迎新服务</span>
     <h3>常量与变量的区别</h3>
     <p>固定标签与可替换盒子对比</p>
     <div class="mode">规则判断</div>
   </a>
 </article><article class="lesson-card" data-week="02" data-mode="concept">
   <a href="第02周_基础语法元素/第02周_02_变量赋值过程.html">
-    <span class="week">第 02 周 · 基础语法元素</span>
+    <span class="week">第 02 周 · 迎新服务</span>
     <h3>变量赋值过程</h3>
     <p>`name = &quot;小明&quot;` 中数据放入变量盒子</p>
     <div class="mode">知识卡片</div>
   </a>
 </article><article class="lesson-card" data-week="02" data-mode="debug">
   <a href="第02周_基础语法元素/第02周_03_标识符命名规则.html">
-    <span class="week">第 02 周 · 基础语法元素</span>
+    <span class="week">第 02 周 · 迎新服务</span>
     <h3>标识符命名规则</h3>
     <p>正确/错误变量名分屏对比</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="02" data-mode="concept">
   <a href="第02周_基础语法元素/第02周_04_Python关键字不能作变量名.html">
-    <span class="week">第 02 周 · 基础语法元素</span>
+    <span class="week">第 02 周 · 迎新服务</span>
     <h3>Python 关键字不能作变量名</h3>
     <p>关键字被系统“占用”的提示牌</p>
     <div class="mode">知识卡片</div>
   </a>
 </article><article class="lesson-card" data-week="02" data-mode="flow">
   <a href="第02周_基础语法元素/第02周_05_赋值语句执行顺序.html">
-    <span class="week">第 02 周 · 基础语法元素</span>
+    <span class="week">第 02 周 · 迎新服务</span>
     <h3>赋值语句执行顺序</h3>
     <p>先算右边，再放入左边变量</p>
     <div class="mode">流程编排</div>
   </a>
 </article><article class="lesson-card" data-week="02" data-mode="code">
   <a href="第02周_基础语法元素/第02周_06_基础表达式运算.html">
-    <span class="week">第 02 周 · 基础语法元素</span>
+    <span class="week">第 02 周 · 迎新服务</span>
     <h3>基础表达式运算</h3>
     <p>加减乘除、括号优先级逐步运行</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="02" data-mode="code">
   <a href="第02周_基础语法元素/第02周_07_注释的作用.html">
-    <span class="week">第 02 周 · 基础语法元素</span>
+    <span class="week">第 02 周 · 迎新服务</span>
     <h3>注释的作用</h3>
     <p>同一段代码加注释前后可读性对比</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="02" data-mode="debug">
   <a href="第02周_基础语法元素/第02周_08_语法错误定位.html">
-    <span class="week">第 02 周 · 基础语法元素</span>
+    <span class="week">第 02 周 · 迎新服务</span>
     <h3>语法错误定位</h3>
     <p>缺冒号、拼写错误、符号错误的排查流程</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="03" data-mode="concept">
   <a href="第03周_数据类型与函数/第03周_01_整数_浮点数_字符串_布尔值.html">
-    <span class="week">第 03 周 · 数据类型与函数</span>
+    <span class="week">第 03 周 · 迎新服务</span>
     <h3>整数、浮点数、字符串、布尔值</h3>
     <p>四类数据用不同颜色卡片表示</p>
     <div class="mode">知识卡片</div>
   </a>
 </article><article class="lesson-card" data-week="03" data-mode="code">
   <a href="第03周_数据类型与函数/第03周_02_type()查看数据类型.html">
-    <span class="week">第 03 周 · 数据类型与函数</span>
+    <span class="week">第 03 周 · 迎新服务</span>
     <h3>`type()` 查看数据类型</h3>
     <p>输入不同值，屏幕显示不同类型</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="03" data-mode="code">
   <a href="第03周_数据类型与函数/第03周_03_input()默认得到字符串.html">
-    <span class="week">第 03 周 · 数据类型与函数</span>
+    <span class="week">第 03 周 · 迎新服务</span>
     <h3>`input()` 默认得到字符串</h3>
     <p>键盘输入数字进入程序后先变成字符串标签</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="03" data-mode="code">
   <a href="第03周_数据类型与函数/第03周_04_int()_float()_str()类型转换.html">
-    <span class="week">第 03 周 · 数据类型与函数</span>
+    <span class="week">第 03 周 · 迎新服务</span>
     <h3>`int()`、`float()`、`str()` 类型转换</h3>
     <p>数据卡片通过转换门改变类型</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="03" data-mode="code">
   <a href="第03周_数据类型与函数/第03周_05_数值运算与类型转换结合.html">
-    <span class="week">第 03 周 · 数据类型与函数</span>
+    <span class="week">第 03 周 · 迎新服务</span>
     <h3>数值运算与类型转换结合</h3>
     <p>环保积分计算中先转换再计算</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="03" data-mode="code">
   <a href="第03周_数据类型与函数/第03周_06_字符串拼接.html">
-    <span class="week">第 03 周 · 数据类型与函数</span>
+    <span class="week">第 03 周 · 迎新服务</span>
     <h3>字符串拼接</h3>
     <p>`&quot;环保&quot; + &quot;积分&quot;` 合并成完整文本</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="03" data-mode="compare">
   <a href="第03周_数据类型与函数/第03周_07_格式化输出.html">
-    <span class="week">第 03 周 · 数据类型与函数</span>
+    <span class="week">第 03 周 · 迎新服务</span>
     <h3>格式化输出</h3>
     <p>对比普通输出与整齐输出</p>
     <div class="mode">规则判断</div>
   </a>
 </article><article class="lesson-card" data-week="03" data-mode="code">
   <a href="第03周_数据类型与函数/第03周_08_常用内置函数入门.html">
-    <span class="week">第 03 周 · 数据类型与函数</span>
+    <span class="week">第 03 周 · 迎新服务</span>
     <h3>常用内置函数入门</h3>
     <p>`len()`、`round()` 等函数的输入和输出</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="03" data-mode="debug">
   <a href="第03周_数据类型与函数/第03周_09_类型错误调试.html">
-    <span class="week">第 03 周 · 数据类型与函数</span>
+    <span class="week">第 03 周 · 迎新服务</span>
     <h3>类型错误调试</h3>
     <p>演示字符串和数字直接相加报错并修复</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="04" data-mode="code">
   <a href="第04周_积分兑换与选择入门/第04周_01_顺序结构.html">
-    <span class="week">第 04 周 · 积分兑换与选择入门</span>
+    <span class="week">第 04 周 · 环保积分</span>
     <h3>顺序结构</h3>
     <p>代码像台阶一样从上到下执行</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="04" data-mode="compare">
   <a href="第04周_积分兑换与选择入门/第04周_02_环保积分兑换业务流程.html">
-    <span class="week">第 04 周 · 积分兑换与选择入门</span>
+    <span class="week">第 04 周 · 环保积分</span>
     <h3>环保积分兑换业务流程</h3>
     <p>学生输入积分，系统判断能否兑换</p>
     <div class="mode">规则判断</div>
   </a>
 </article><article class="lesson-card" data-week="04" data-mode="code">
   <a href="第04周_积分兑换与选择入门/第04周_03_简单if条件判断.html">
-    <span class="week">第 04 周 · 积分兑换与选择入门</span>
+    <span class="week">第 04 周 · 环保积分</span>
     <h3>简单 `if` 条件判断</h3>
     <p>条件成立才执行缩进代码块</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="04" data-mode="compare">
   <a href="第04周_积分兑换与选择入门/第04周_04_比较运算符.html">
-    <span class="week">第 04 周 · 积分兑换与选择入门</span>
+    <span class="week">第 04 周 · 环保积分</span>
     <h3>比较运算符</h3>
     <p>`&gt;`、`&gt;=`、`==` 像判断闸门一样放行</p>
     <div class="mode">规则判断</div>
   </a>
 </article><article class="lesson-card" data-week="04" data-mode="compare">
   <a href="第04周_积分兑换与选择入门/第04周_05_把业务规则写成条件表达式.html">
-    <span class="week">第 04 周 · 积分兑换与选择入门</span>
+    <span class="week">第 04 周 · 环保积分</span>
     <h3>把业务规则写成条件表达式</h3>
     <p>“积分不少于 100” 转换为 `score &gt;= 100`</p>
     <div class="mode">规则判断</div>
   </a>
 </article><article class="lesson-card" data-week="04" data-mode="code">
   <a href="第04周_积分兑换与选择入门/第04周_06_流程图转代码.html">
-    <span class="week">第 04 周 · 积分兑换与选择入门</span>
+    <span class="week">第 04 周 · 环保积分</span>
     <h3>流程图转代码</h3>
     <p>流程图判断框逐步变成 `if` 语句</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="04" data-mode="debug">
   <a href="第04周_积分兑换与选择入门/第04周_07_分支缩进错误调试.html">
-    <span class="week">第 04 周 · 积分兑换与选择入门</span>
+    <span class="week">第 04 周 · 环保积分</span>
     <h3>分支缩进错误调试</h3>
     <p>缩进位置改变导致程序行为不同</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="05" data-mode="flow">
   <a href="第05周_选择结构/第05周_01_单分支结构.html">
-    <span class="week">第 05 周 · 选择结构</span>
+    <span class="week">第 05 周 · 环保积分</span>
     <h3>单分支结构</h3>
     <p>条件成立执行，不成立跳过</p>
     <div class="mode">流程编排</div>
   </a>
 </article><article class="lesson-card" data-week="05" data-mode="flow">
   <a href="第05周_选择结构/第05周_02_双分支结构.html">
-    <span class="week">第 05 周 · 选择结构</span>
+    <span class="week">第 05 周 · 环保积分</span>
     <h3>双分支结构</h3>
     <p>条件路口分成“是/否”两条路</p>
     <div class="mode">流程编排</div>
   </a>
 </article><article class="lesson-card" data-week="05" data-mode="compare">
   <a href="第05周_选择结构/第05周_03_多分支结构.html">
-    <span class="week">第 05 周 · 选择结构</span>
+    <span class="week">第 05 周 · 环保积分</span>
     <h3>多分支结构</h3>
     <p>成绩等级从高到低依次判断</p>
     <div class="mode">规则判断</div>
   </a>
 </article><article class="lesson-card" data-week="05" data-mode="compare">
   <a href="第05周_选择结构/第05周_04_嵌套分支.html">
-    <span class="week">第 05 周 · 选择结构</span>
+    <span class="week">第 05 周 · 环保积分</span>
     <h3>嵌套分支</h3>
     <p>大判断里面套小判断，层级展开</p>
     <div class="mode">规则判断</div>
   </a>
 </article><article class="lesson-card" data-week="05" data-mode="concept">
   <a href="第05周_选择结构/第05周_05_and_or_not逻辑运算.html">
-    <span class="week">第 05 周 · 选择结构</span>
+    <span class="week">第 05 周 · 环保积分</span>
     <h3>`and`、`or`、`not` 逻辑运算</h3>
     <p>多把钥匙同时/任意/反向开门</p>
     <div class="mode">知识卡片</div>
   </a>
 </article><article class="lesson-card" data-week="05" data-mode="code">
   <a href="第05周_选择结构/第05周_06_登录判断.html">
-    <span class="week">第 05 周 · 选择结构</span>
+    <span class="week">第 05 周 · 环保积分</span>
     <h3>登录判断</h3>
     <p>用户名和密码同时正确才登录成功</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="05" data-mode="compare">
   <a href="第05周_选择结构/第05周_07_密码强度判断.html">
-    <span class="week">第 05 周 · 选择结构</span>
+    <span class="week">第 05 周 · 环保积分</span>
     <h3>密码强度判断</h3>
     <p>长度、数字、字母等规则逐条检测</p>
     <div class="mode">规则判断</div>
   </a>
 </article><article class="lesson-card" data-week="05" data-mode="debug">
   <a href="第05周_选择结构/第05周_08_条件遗漏与分支冲突.html">
-    <span class="week">第 05 周 · 选择结构</span>
+    <span class="week">第 05 周 · 环保积分</span>
     <h3>条件遗漏与分支冲突</h3>
     <p>条件顺序错误导致成绩等级判断异常</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="06" data-mode="flow">
   <a href="第06周_循环结构/第06周_01_循环的基本思想.html">
-    <span class="week">第 06 周 · 循环结构</span>
+    <span class="week">第 06 周 · 环保积分</span>
     <h3>循环的基本思想</h3>
     <p>重复劳动交给程序完成</p>
     <div class="mode">流程编排</div>
   </a>
 </article><article class="lesson-card" data-week="06" data-mode="code">
   <a href="第06周_循环结构/第06周_02_for循环.html">
-    <span class="week">第 06 周 · 循环结构</span>
+    <span class="week">第 06 周 · 环保积分</span>
     <h3>`for` 循环</h3>
     <p>数据队列中的元素依次进入循环体</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="06" data-mode="concept">
   <a href="第06周_循环结构/第06周_03_range()生成数字序列.html">
-    <span class="week">第 06 周 · 循环结构</span>
+    <span class="week">第 06 周 · 环保积分</span>
     <h3>`range()` 生成数字序列</h3>
     <p>数字轨道从起点到终点生成</p>
     <div class="mode">知识卡片</div>
   </a>
 </article><article class="lesson-card" data-week="06" data-mode="code">
   <a href="第06周_循环结构/第06周_04_while循环.html">
-    <span class="week">第 06 周 · 循环结构</span>
+    <span class="week">第 06 周 · 环保积分</span>
     <h3>`while` 循环</h3>
     <p>条件为真就继续绕圈执行</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="06" data-mode="container">
   <a href="第06周_循环结构/第06周_05_累加器.html">
-    <span class="week">第 06 周 · 循环结构</span>
+    <span class="week">第 06 周 · 环保积分</span>
     <h3>累加器</h3>
     <p>每次循环把新数加进总和容器</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="06" data-mode="concept">
   <a href="第06周_循环结构/第06周_06_计数器.html">
-    <span class="week">第 06 周 · 循环结构</span>
+    <span class="week">第 06 周 · 环保积分</span>
     <h3>计数器</h3>
     <p>每满足一次条件计数加 1</p>
     <div class="mode">知识卡片</div>
   </a>
 </article><article class="lesson-card" data-week="06" data-mode="debug">
   <a href="第06周_循环结构/第06周_07_死循环问题.html">
-    <span class="week">第 06 周 · 循环结构</span>
+    <span class="week">第 06 周 · 环保积分</span>
     <h3>死循环问题</h3>
     <p>条件一直为真导致程序停不下来</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="06" data-mode="code">
   <a href="第06周_循环结构/第06周_08_登录次数控制.html">
-    <span class="week">第 06 周 · 循环结构</span>
+    <span class="week">第 06 周 · 环保积分</span>
     <h3>登录次数控制</h3>
     <p>最多尝试 3 次，次数用循环控制</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="07" data-mode="code">
   <a href="第07周_循环控制与密码系统设计/第07周_01_break结束循环.html">
-    <span class="week">第 07 周 · 循环控制与密码系统设计</span>
+    <span class="week">第 07 周 · 图书管理</span>
     <h3>`break` 结束循环</h3>
     <p>找到目标后从循环通道跳出</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="07" data-mode="code">
   <a href="第07周_循环控制与密码系统设计/第07周_02_continue跳过本轮.html">
-    <span class="week">第 07 周 · 循环控制与密码系统设计</span>
+    <span class="week">第 07 周 · 图书管理</span>
     <h3>`continue` 跳过本轮</h3>
     <p>不符合条件的数据被跳过，进入下一轮</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="07" data-mode="code">
   <a href="第07周_循环控制与密码系统设计/第07周_03_循环控制语句对比.html">
-    <span class="week">第 07 周 · 循环控制与密码系统设计</span>
+    <span class="week">第 07 周 · 图书管理</span>
     <h3>循环控制语句对比</h3>
     <p>`break`、`continue`、正常循环三屏对比</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="07" data-mode="project">
   <a href="第07周_循环控制与密码系统设计/第07周_04_密码管理系统需求分析.html">
-    <span class="week">第 07 周 · 循环控制与密码系统设计</span>
+    <span class="week">第 07 周 · 图书管理</span>
     <h3>密码管理系统需求分析</h3>
     <p>用户要保存、查询、修改密码的业务场景</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="07" data-mode="project">
   <a href="第07周_循环控制与密码系统设计/第07周_05_功能模块拆分.html">
-    <span class="week">第 07 周 · 循环控制与密码系统设计</span>
+    <span class="week">第 07 周 · 图书管理</span>
     <h3>功能模块拆分</h3>
     <p>登录、添加、查询、退出等模块拼成系统</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="07" data-mode="project">
   <a href="第07周_循环控制与密码系统设计/第07周_06_菜单循环.html">
-    <span class="week">第 07 周 · 循环控制与密码系统设计</span>
+    <span class="week">第 07 周 · 图书管理</span>
     <h3>菜单循环</h3>
     <p>用户选择功能后回到菜单继续操作</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="07" data-mode="project">
   <a href="第07周_循环控制与密码系统设计/第07周_07_系统流程图设计.html">
-    <span class="week">第 07 周 · 循环控制与密码系统设计</span>
+    <span class="week">第 07 周 · 图书管理</span>
     <h3>系统流程图设计</h3>
     <p>从功能清单生成项目流程图</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="08" data-mode="container">
   <a href="第08周_列表与密码管理实现/第08周_01_列表的概念.html">
-    <span class="week">第 08 周 · 列表与密码管理实现</span>
+    <span class="week">第 08 周 · 图书管理</span>
     <h3>列表的概念</h3>
     <p>多个数据排成一排放在同一个容器里</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="08" data-mode="container">
   <a href="第08周_列表与密码管理实现/第08周_02_创建列表.html">
-    <span class="week">第 08 周 · 列表与密码管理实现</span>
+    <span class="week">第 08 周 · 图书管理</span>
     <h3>创建列表</h3>
     <p>用中括号保存多个密码或账号</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="08" data-mode="container">
   <a href="第08周_列表与密码管理实现/第08周_03_索引访问.html">
-    <span class="week">第 08 周 · 列表与密码管理实现</span>
+    <span class="week">第 08 周 · 图书管理</span>
     <h3>索引访问</h3>
     <p>下标从 0 开始，指针指向指定元素</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="08" data-mode="container">
   <a href="第08周_列表与密码管理实现/第08周_04_遍历列表.html">
-    <span class="week">第 08 周 · 列表与密码管理实现</span>
+    <span class="week">第 08 周 · 图书管理</span>
     <h3>遍历列表</h3>
     <p>循环指针依次访问每个元素</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="08" data-mode="container">
   <a href="第08周_列表与密码管理实现/第08周_05_列表存储多个密码.html">
-    <span class="week">第 08 周 · 列表与密码管理实现</span>
+    <span class="week">第 08 周 · 图书管理</span>
     <h3>列表存储多个密码</h3>
     <p>把多条密码记录加入列表并输出</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="08" data-mode="container">
   <a href="第08周_列表与密码管理实现/第08周_06_密码管理系统综合实现.html">
-    <span class="week">第 08 周 · 列表与密码管理实现</span>
+    <span class="week">第 08 周 · 图书管理</span>
     <h3>密码管理系统综合实现</h3>
     <p>从菜单到列表存储完成基础系统</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="08" data-mode="project">
   <a href="第08周_列表与密码管理实现/第08周_07_项目展示与验收.html">
-    <span class="week">第 08 周 · 列表与密码管理实现</span>
+    <span class="week">第 08 周 · 图书管理</span>
     <h3>项目展示与验收</h3>
     <p>功能演示、运行截图、问题说明的展示模板</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="09" data-mode="container">
   <a href="第09周_列表字典与图书增删改查/第09周_01_列表添加数据.html">
-    <span class="week">第 09 周 · 列表字典与图书增删改查</span>
+    <span class="week">第 09 周 · 图书管理</span>
     <h3>列表添加数据</h3>
     <p>`append()` 把新图书加入列表末尾</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="09" data-mode="container">
   <a href="第09周_列表字典与图书增删改查/第09周_02_列表删除数据.html">
-    <span class="week">第 09 周 · 列表字典与图书增删改查</span>
+    <span class="week">第 09 周 · 图书管理</span>
     <h3>列表删除数据</h3>
     <p>被删除元素离开队列，后面元素补位</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="09" data-mode="container">
   <a href="第09周_列表字典与图书增删改查/第09周_03_列表修改与查询.html">
-    <span class="week">第 09 周 · 列表字典与图书增删改查</span>
+    <span class="week">第 09 周 · 图书管理</span>
     <h3>列表修改与查询</h3>
     <p>根据位置找到图书并修改信息</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="09" data-mode="debug">
   <a href="第09周_列表字典与图书增删改查/第09周_04_索引越界错误.html">
-    <span class="week">第 09 周 · 列表字典与图书增删改查</span>
+    <span class="week">第 09 周 · 图书管理</span>
     <h3>索引越界错误</h3>
     <p>访问不存在的位置产生 `IndexError`</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="09" data-mode="container">
   <a href="第09周_列表字典与图书增删改查/第09周_05_字典和键值对.html">
-    <span class="week">第 09 周 · 列表字典与图书增删改查</span>
+    <span class="week">第 09 周 · 图书管理</span>
     <h3>字典和键值对</h3>
     <p>键像标签，值像标签对应的信息</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="09" data-mode="container">
   <a href="第09周_列表字典与图书增删改查/第09周_06_字典增删改查.html">
-    <span class="week">第 09 周 · 列表字典与图书增删改查</span>
+    <span class="week">第 09 周 · 图书管理</span>
     <h3>字典增删改查</h3>
     <p>用书名、作者、分类组织图书信息</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="09" data-mode="debug">
   <a href="第09周_列表字典与图书增删改查/第09周_07_KeyError调试.html">
-    <span class="week">第 09 周 · 列表字典与图书增删改查</span>
+    <span class="week">第 09 周 · 图书管理</span>
     <h3>`KeyError` 调试</h3>
     <p>查询不存在的键，使用判断或 `get()` 修复</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="09" data-mode="container">
   <a href="第09周_列表字典与图书增删改查/第09周_08_列表与字典如何选择.html">
-    <span class="week">第 09 周 · 列表字典与图书增删改查</span>
+    <span class="week">第 09 周 · 图书管理</span>
     <h3>列表与字典如何选择</h3>
     <p>单列数据用列表，结构化信息用字典</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="10" data-mode="container">
   <a href="第10周_字典集合与图书统计/第10周_01_字典遍历.html">
-    <span class="week">第 10 周 · 字典集合与图书统计</span>
+    <span class="week">第 10 周 · 图书管理</span>
     <h3>字典遍历</h3>
     <p>键、值、键值对三种遍历路径</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="10" data-mode="container">
   <a href="第10周_字典集合与图书统计/第10周_02_字典嵌套数据.html">
-    <span class="week">第 10 周 · 字典集合与图书统计</span>
+    <span class="week">第 10 周 · 图书管理</span>
     <h3>字典嵌套数据</h3>
     <p>一本书的信息嵌入到总图书表中</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="10" data-mode="code">
   <a href="第10周_字典集合与图书统计/第10周_03_图书检索.html">
-    <span class="week">第 10 周 · 字典集合与图书统计</span>
+    <span class="week">第 10 周 · 图书管理</span>
     <h3>图书检索</h3>
     <p>输入关键字后查找匹配图书</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="10" data-mode="container">
   <a href="第10周_字典集合与图书统计/第10周_04_集合的概念.html">
-    <span class="week">第 10 周 · 字典集合与图书统计</span>
+    <span class="week">第 10 周 · 图书管理</span>
     <h3>集合的概念</h3>
     <p>集合中重复元素自动合并</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="10" data-mode="container">
   <a href="第10周_字典集合与图书统计/第10周_05_集合去重.html">
-    <span class="week">第 10 周 · 字典集合与图书统计</span>
+    <span class="week">第 10 周 · 图书管理</span>
     <h3>集合去重</h3>
     <p>重复分类标签进入集合后只保留一个</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="10" data-mode="container">
   <a href="第10周_字典集合与图书统计/第10周_06_交集_并集_差集.html">
-    <span class="week">第 10 周 · 字典集合与图书统计</span>
+    <span class="week">第 10 周 · 图书管理</span>
     <h3>交集、并集、差集</h3>
     <p>两个圆圈重叠显示集合运算结果</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="10" data-mode="project">
   <a href="第10周_字典集合与图书统计/第10周_07_图书分类统计.html">
-    <span class="week">第 10 周 · 字典集合与图书统计</span>
+    <span class="week">第 10 周 · 图书管理</span>
     <h3>图书分类统计</h3>
     <p>根据图书分类统计数量并输出</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="10" data-mode="concept">
   <a href="第10周_字典集合与图书统计/第10周_08_统计结果可视化.html">
-    <span class="week">第 10 周 · 字典集合与图书统计</span>
+    <span class="week">第 10 周 · 图书管理</span>
     <h3>统计结果可视化</h3>
     <p>统计数据变成柱状图或标签云</p>
     <div class="mode">知识卡片</div>
   </a>
 </article><article class="lesson-card" data-week="11" data-mode="container">
   <a href="第11周_元组与图书系统设计/第11周_01_元组的创建.html">
-    <span class="week">第 11 周 · 元组与图书系统设计</span>
+    <span class="week">第 11 周 · 图书管理</span>
     <h3>元组的创建</h3>
     <p>用小括号保存不可变数据</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="11" data-mode="container">
   <a href="第11周_元组与图书系统设计/第11周_02_元组不可变特性.html">
-    <span class="week">第 11 周 · 元组与图书系统设计</span>
+    <span class="week">第 11 周 · 图书管理</span>
     <h3>元组不可变特性</h3>
     <p>元组被锁定，不能像列表一样修改</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="11" data-mode="container">
   <a href="第11周_元组与图书系统设计/第11周_03_元组拆包.html">
-    <span class="week">第 11 周 · 元组与图书系统设计</span>
+    <span class="week">第 11 周 · 图书管理</span>
     <h3>元组拆包</h3>
     <p>一个元组拆成多个变量</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="11" data-mode="container">
   <a href="第11周_元组与图书系统设计/第11周_04_列表_字典_元组组合建模.html">
-    <span class="week">第 11 周 · 元组与图书系统设计</span>
+    <span class="week">第 11 周 · 图书管理</span>
     <h3>列表、字典、元组组合建模</h3>
     <p>不同容器拼成图书数据结构</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="11" data-mode="container">
   <a href="第11周_元组与图书系统设计/第11周_05_图书管理系统数据结构设计.html">
-    <span class="week">第 11 周 · 元组与图书系统设计</span>
+    <span class="week">第 11 周 · 图书管理</span>
     <h3>图书管理系统数据结构设计</h3>
     <p>图书列表、图书字典、固定字段之间的关系</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="11" data-mode="project">
   <a href="第11周_元组与图书系统设计/第11周_06_功能菜单设计.html">
-    <span class="week">第 11 周 · 元组与图书系统设计</span>
+    <span class="week">第 11 周 · 图书管理</span>
     <h3>功能菜单设计</h3>
     <p>添加、查询、统计、退出菜单如何组织</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="11" data-mode="container">
   <a href="第11周_元组与图书系统设计/第11周_07_数据容器选型.html">
-    <span class="week">第 11 周 · 元组与图书系统设计</span>
+    <span class="week">第 11 周 · 图书管理</span>
     <h3>数据容器选型</h3>
     <p>可变、键值、去重、不可变四类容器选型</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="12" data-mode="code">
   <a href="第12周_函数定义与图书系统重构/第12周_01_函数的作用.html">
-    <span class="week">第 12 周 · 函数定义与图书系统重构</span>
+    <span class="week">第 12 周 · 图书管理</span>
     <h3>函数的作用</h3>
     <p>把重复代码装进一个可反复调用的工具盒</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="12" data-mode="code">
   <a href="第12周_函数定义与图书系统重构/第12周_02_def定义函数.html">
-    <span class="week">第 12 周 · 函数定义与图书系统重构</span>
+    <span class="week">第 12 周 · 图书管理</span>
     <h3>`def` 定义函数</h3>
     <p>函数名、括号、冒号、缩进逐项标注</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="12" data-mode="code">
   <a href="第12周_函数定义与图书系统重构/第12周_03_函数调用.html">
-    <span class="week">第 12 周 · 函数定义与图书系统重构</span>
+    <span class="week">第 12 周 · 图书管理</span>
     <h3>函数调用</h3>
     <p>调用语句像按钮一样触发函数执行</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="12" data-mode="code">
   <a href="第12周_函数定义与图书系统重构/第12周_04_参数与返回值初识.html">
-    <span class="week">第 12 周 · 函数定义与图书系统重构</span>
+    <span class="week">第 12 周 · 图书管理</span>
     <h3>参数与返回值初识</h3>
     <p>数据进入函数，结果从函数返回</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="12" data-mode="code">
   <a href="第12周_函数定义与图书系统重构/第12周_05_代码封装.html">
-    <span class="week">第 12 周 · 函数定义与图书系统重构</span>
+    <span class="week">第 12 周 · 图书管理</span>
     <h3>代码封装</h3>
     <p>把一长段图书系统代码拆成多个函数</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="12" data-mode="code">
   <a href="第12周_函数定义与图书系统重构/第12周_06_减少重复代码.html">
-    <span class="week">第 12 周 · 函数定义与图书系统重构</span>
+    <span class="week">第 12 周 · 图书管理</span>
     <h3>减少重复代码</h3>
     <p>重复写三遍与函数调用三次的对比</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="12" data-mode="project">
   <a href="第12周_函数定义与图书系统重构/第12周_07_图书系统函数重构.html">
-    <span class="week">第 12 周 · 函数定义与图书系统重构</span>
+    <span class="week">第 12 周 · 图书管理</span>
     <h3>图书系统函数重构</h3>
     <p>添加、删除、查询分别封装成函数</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="12" data-mode="project">
   <a href="第12周_函数定义与图书系统重构/第12周_08_函数调用关系图.html">
-    <span class="week">第 12 周 · 函数定义与图书系统重构</span>
+    <span class="week">第 12 周 · 图书管理</span>
     <h3>函数调用关系图</h3>
     <p>主菜单函数调用各功能函数的连线图</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="13" data-mode="code">
   <a href="第13周_函数参数与工资计算/第13周_01_位置参数.html">
-    <span class="week">第 13 周 · 函数参数与工资计算</span>
+    <span class="week">第 13 周 · 数据管家</span>
     <h3>位置参数</h3>
     <p>参数按位置排队进入函数</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="13" data-mode="code">
   <a href="第13周_函数参数与工资计算/第13周_02_关键字参数.html">
-    <span class="week">第 13 周 · 函数参数与工资计算</span>
+    <span class="week">第 13 周 · 数据管家</span>
     <h3>关键字参数</h3>
     <p>参数带名字进入对应入口</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="13" data-mode="code">
   <a href="第13周_函数参数与工资计算/第13周_03_默认参数.html">
-    <span class="week">第 13 周 · 函数参数与工资计算</span>
+    <span class="week">第 13 周 · 数据管家</span>
     <h3>默认参数</h3>
     <p>没传参数时使用默认值</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="13" data-mode="code">
   <a href="第13周_函数参数与工资计算/第13周_04_可变参数.html">
-    <span class="week">第 13 周 · 函数参数与工资计算</span>
+    <span class="week">第 13 周 · 数据管家</span>
     <h3>可变参数</h3>
     <p>多个数据打包进入一个参数</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="13" data-mode="debug">
   <a href="第13周_函数参数与工资计算/第13周_05_参数传递规则.html">
-    <span class="week">第 13 周 · 函数参数与工资计算</span>
+    <span class="week">第 13 周 · 数据管家</span>
     <h3>参数传递规则</h3>
     <p>正确传参与参数顺序错误对比</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="13" data-mode="code">
   <a href="第13周_函数参数与工资计算/第13周_06_return返回结果.html">
-    <span class="week">第 13 周 · 函数参数与工资计算</span>
+    <span class="week">第 13 周 · 数据管家</span>
     <h3>`return` 返回结果</h3>
     <p>函数内部计算后把结果交还给调用处</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="13" data-mode="code">
   <a href="第13周_函数参数与工资计算/第13周_07_工资计算函数.html">
-    <span class="week">第 13 周 · 函数参数与工资计算</span>
+    <span class="week">第 13 周 · 数据管家</span>
     <h3>工资计算函数</h3>
     <p>基本工资、奖金、扣款计算实发工资</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="13" data-mode="code">
   <a href="第13周_函数参数与工资计算/第13周_08_员工信息输出函数.html">
-    <span class="week">第 13 周 · 函数参数与工资计算</span>
+    <span class="week">第 13 周 · 数据管家</span>
     <h3>员工信息输出函数</h3>
     <p>参数组织员工姓名、岗位、工资并格式化输出</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="14" data-mode="code">
   <a href="第14周_变量作用域与工资数据/第14周_01_局部变量.html">
-    <span class="week">第 14 周 · 变量作用域与工资数据</span>
+    <span class="week">第 14 周 · 数据管家</span>
     <h3>局部变量</h3>
     <p>变量只在函数房间内可见</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="14" data-mode="code">
   <a href="第14周_变量作用域与工资数据/第14周_02_全局变量.html">
-    <span class="week">第 14 周 · 变量作用域与工资数据</span>
+    <span class="week">第 14 周 · 数据管家</span>
     <h3>全局变量</h3>
     <p>全局变量放在公共区域，多个函数可访问</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="14" data-mode="code">
   <a href="第14周_变量作用域与工资数据/第14周_03_global的基本使用.html">
-    <span class="week">第 14 周 · 变量作用域与工资数据</span>
+    <span class="week">第 14 周 · 数据管家</span>
     <h3>`global` 的基本使用</h3>
     <p>函数内部修改全局工资数据</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="14" data-mode="code">
   <a href="第14周_变量作用域与工资数据/第14周_04_作用域查找过程.html">
-    <span class="week">第 14 周 · 变量作用域与工资数据</span>
+    <span class="week">第 14 周 · 数据管家</span>
     <h3>作用域查找过程</h3>
     <p>先找局部，再找全局的查找路线</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="14" data-mode="debug">
   <a href="第14周_变量作用域与工资数据/第14周_05_全局变量滥用风险.html">
-    <span class="week">第 14 周 · 变量作用域与工资数据</span>
+    <span class="week">第 14 周 · 数据管家</span>
     <h3>全局变量滥用风险</h3>
     <p>多个函数随意修改数据导致工资结果混乱</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="14" data-mode="project">
   <a href="第14周_变量作用域与工资数据/第14周_06_工资数据处理函数.html">
-    <span class="week">第 14 周 · 变量作用域与工资数据</span>
+    <span class="week">第 14 周 · 数据管家</span>
     <h3>工资数据处理函数</h3>
     <p>用函数读取、修改、统计工资数据</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="14" data-mode="debug">
   <a href="第14周_变量作用域与工资数据/第14周_07_作用域错误调试.html">
-    <span class="week">第 14 周 · 变量作用域与工资数据</span>
+    <span class="week">第 14 周 · 数据管家</span>
     <h3>作用域错误调试</h3>
     <p>`UnboundLocalError` 或变量未定义问题分析</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="15" data-mode="project">
   <a href="第15周_工资管理系统项目/第15周_01_工资管理系统需求分析.html">
-    <span class="week">第 15 周 · 工资管理系统项目</span>
+    <span class="week">第 15 周 · 数据管家</span>
     <h3>工资管理系统需求分析</h3>
     <p>人事录入员工工资、查询、统计的业务流程</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="15" data-mode="project">
   <a href="第15周_工资管理系统项目/第15周_02_系统功能模块拆分.html">
-    <span class="week">第 15 周 · 工资管理系统项目</span>
+    <span class="week">第 15 周 · 数据管家</span>
     <h3>系统功能模块拆分</h3>
     <p>员工录入、工资计算、查询统计、退出模块拼装</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="15" data-mode="project">
   <a href="第15周_工资管理系统项目/第15周_03_函数协作开发.html">
-    <span class="week">第 15 周 · 工资管理系统项目</span>
+    <span class="week">第 15 周 · 数据管家</span>
     <h3>函数协作开发</h3>
     <p>多个函数分别负责不同业务，主函数协调</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="15" data-mode="project">
   <a href="第15周_工资管理系统项目/第15周_04_菜单主循环.html">
-    <span class="week">第 15 周 · 工资管理系统项目</span>
+    <span class="week">第 15 周 · 数据管家</span>
     <h3>菜单主循环</h3>
     <p>用户选择功能后系统持续运行</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="15" data-mode="container">
   <a href="第15周_工资管理系统项目/第15周_05_员工数据录入.html">
-    <span class="week">第 15 周 · 工资管理系统项目</span>
+    <span class="week">第 15 周 · 数据管家</span>
     <h3>员工数据录入</h3>
     <p>输入姓名、岗位、工资并保存到数据结构</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="15" data-mode="concept">
   <a href="第15周_工资管理系统项目/第15周_06_工资统计.html">
-    <span class="week">第 15 周 · 工资管理系统项目</span>
+    <span class="week">第 15 周 · 数据管家</span>
     <h3>工资统计</h3>
     <p>多名员工工资汇总、平均、最高最低</p>
     <div class="mode">知识卡片</div>
   </a>
 </article><article class="lesson-card" data-week="15" data-mode="project">
   <a href="第15周_工资管理系统项目/第15周_07_小组协作代码合并.html">
-    <span class="week">第 15 周 · 工资管理系统项目</span>
+    <span class="week">第 15 周 · 数据管家</span>
     <h3>小组协作代码合并</h3>
     <p>组员分别负责函数，最后整合测试</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="15" data-mode="project">
   <a href="第15周_工资管理系统项目/第15周_08_项目验收展示.html">
-    <span class="week">第 15 周 · 工资管理系统项目</span>
+    <span class="week">第 15 周 · 数据管家</span>
     <h3>项目验收展示</h3>
     <p>按评价量规展示功能、代码、运行结果</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="16" data-mode="code">
   <a href="第16周_文件读取与通讯录/第16周_01_文件与程序的关系.html">
-    <span class="week">第 16 周 · 文件读取与通讯录</span>
+    <span class="week">第 16 周 · 数据管家</span>
     <h3>文件与程序的关系</h3>
     <p>内存临时数据与文件长期保存的对比</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="16" data-mode="code">
   <a href="第16周_文件读取与通讯录/第16周_02_open()打开文件.html">
-    <span class="week">第 16 周 · 文件读取与通讯录</span>
+    <span class="week">第 16 周 · 数据管家</span>
     <h3>`open()` 打开文件</h3>
     <p>文件路径、模式、编码三个参数标注</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="16" data-mode="code">
   <a href="第16周_文件读取与通讯录/第16周_03_close()关闭文件.html">
-    <span class="week">第 16 周 · 文件读取与通讯录</span>
+    <span class="week">第 16 周 · 数据管家</span>
     <h3>`close()` 关闭文件</h3>
     <p>文件使用后关闭，避免资源占用</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="16" data-mode="code">
   <a href="第16周_文件读取与通讯录/第16周_04_withopen自动关闭.html">
-    <span class="week">第 16 周 · 文件读取与通讯录</span>
+    <span class="week">第 16 周 · 数据管家</span>
     <h3>`with open` 自动关闭</h3>
     <p>进入代码块打开，离开代码块自动关闭</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="16" data-mode="code">
   <a href="第16周_文件读取与通讯录/第16周_05_read()一次性读取.html">
-    <span class="week">第 16 周 · 文件读取与通讯录</span>
+    <span class="week">第 16 周 · 数据管家</span>
     <h3>`read()` 一次性读取</h3>
     <p>整个文件内容一次进入变量</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="16" data-mode="code">
   <a href="第16周_文件读取与通讯录/第16周_06_readline()逐行读取.html">
-    <span class="week">第 16 周 · 文件读取与通讯录</span>
+    <span class="week">第 16 周 · 数据管家</span>
     <h3>`readline()` 逐行读取</h3>
     <p>指针每次读取一行向下移动</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="16" data-mode="container">
   <a href="第16周_文件读取与通讯录/第16周_07_readlines()读取为列表.html">
-    <span class="week">第 16 周 · 文件读取与通讯录</span>
+    <span class="week">第 16 周 · 数据管家</span>
     <h3>`readlines()` 读取为列表</h3>
     <p>文件每一行变成列表中的一个元素</p>
     <div class="mode">数据模拟</div>
   </a>
 </article><article class="lesson-card" data-week="16" data-mode="debug">
   <a href="第16周_文件读取与通讯录/第16周_08_文件路径与编码问题.html">
-    <span class="week">第 16 周 · 文件读取与通讯录</span>
+    <span class="week">第 16 周 · 数据管家</span>
     <h3>文件路径与编码问题</h3>
     <p>路径错误、中文乱码、编码参数修复</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="17" data-mode="project">
   <a href="第17周_文件写入与目录管理/第17周_01_write()写入字符串.html">
-    <span class="week">第 17 周 · 文件写入与目录管理</span>
+    <span class="week">第 17 周 · 数据管家</span>
     <h3>`write()` 写入字符串</h3>
     <p>一条通讯录记录写入文本文件</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="17" data-mode="code">
   <a href="第17周_文件写入与目录管理/第17周_02_writelines()批量写入.html">
-    <span class="week">第 17 周 · 文件写入与目录管理</span>
+    <span class="week">第 17 周 · 数据管家</span>
     <h3>`writelines()` 批量写入</h3>
     <p>多行数据队列依次写入文件</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="17" data-mode="debug">
   <a href="第17周_文件写入与目录管理/第17周_03_w_a_r模式区别.html">
-    <span class="week">第 17 周 · 文件写入与目录管理</span>
+    <span class="week">第 17 周 · 数据管家</span>
     <h3>`w`、`a`、`r` 模式区别</h3>
     <p>覆盖、追加、读取三扇门对比</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="17" data-mode="debug">
   <a href="第17周_文件写入与目录管理/第17周_04_文件覆盖风险.html">
-    <span class="week">第 17 周 · 文件写入与目录管理</span>
+    <span class="week">第 17 周 · 数据管家</span>
     <h3>文件覆盖风险</h3>
     <p>使用 `w` 模式误覆盖，再改用追加或备份</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="17" data-mode="project">
   <a href="第17周_文件写入与目录管理/第17周_05_目录创建.html">
-    <span class="week">第 17 周 · 文件写入与目录管理</span>
+    <span class="week">第 17 周 · 数据管家</span>
     <h3>目录创建</h3>
     <p>为通讯录备份创建指定文件夹</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="17" data-mode="code">
   <a href="第17周_文件写入与目录管理/第17周_06_文件复制_移动与删除.html">
-    <span class="week">第 17 周 · 文件写入与目录管理</span>
+    <span class="week">第 17 周 · 数据管家</span>
     <h3>文件复制、移动与删除</h3>
     <p>文件在目录之间移动的路径变化</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="17" data-mode="code">
   <a href="第17周_文件写入与目录管理/第17周_07_备份策略.html">
-    <span class="week">第 17 周 · 文件写入与目录管理</span>
+    <span class="week">第 17 周 · 数据管家</span>
     <h3>备份策略</h3>
     <p>保存前生成带日期的备份文件</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="17" data-mode="project">
   <a href="第17周_文件写入与目录管理/第17周_08_通讯录新增与保存.html">
-    <span class="week">第 17 周 · 文件写入与目录管理</span>
+    <span class="week">第 17 周 · 数据管家</span>
     <h3>通讯录新增与保存</h3>
     <p>新增联系人后写入文件并重新读取验证</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="18" data-mode="project">
   <a href="第18周_通讯录综合项目/第18周_01_通讯录系统综合需求.html">
-    <span class="week">第 18 周 · 通讯录综合项目</span>
+    <span class="week">第 18 周 · 数据管家</span>
     <h3>通讯录系统综合需求</h3>
     <p>班级联系人新增、查询、保存、备份的完整流程</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="18" data-mode="code">
   <a href="第18周_通讯录综合项目/第18周_02_数据持久化.html">
-    <span class="week">第 18 周 · 通讯录综合项目</span>
+    <span class="week">第 18 周 · 数据管家</span>
     <h3>数据持久化</h3>
     <p>程序关闭后，联系人仍保存在文件中</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="18" data-mode="debug">
   <a href="第18周_通讯录综合项目/第18周_03_异常处理.html">
-    <span class="week">第 18 周 · 通讯录综合项目</span>
+    <span class="week">第 18 周 · 数据管家</span>
     <h3>异常处理</h3>
     <p>文件不存在时用 `try...except` 保证程序继续运行</p>
     <div class="mode">诊断修复</div>
   </a>
 </article><article class="lesson-card" data-week="18" data-mode="code">
   <a href="第18周_通讯录综合项目/第18周_04_文件加载与保存流程.html">
-    <span class="week">第 18 周 · 通讯录综合项目</span>
+    <span class="week">第 18 周 · 数据管家</span>
     <h3>文件加载与保存流程</h3>
     <p>启动加载、运行修改、退出保存三阶段</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="18" data-mode="project">
   <a href="第18周_通讯录综合项目/第18周_05_菜单功能整合.html">
-    <span class="week">第 18 周 · 通讯录综合项目</span>
+    <span class="week">第 18 周 · 数据管家</span>
     <h3>菜单功能整合</h3>
     <p>添加、显示、查询、保存、退出统一到主菜单</p>
     <div class="mode">项目看板</div>
   </a>
 </article><article class="lesson-card" data-week="18" data-mode="code">
   <a href="第18周_通讯录综合项目/第18周_06_代码走查.html">
-    <span class="week">第 18 周 · 通讯录综合项目</span>
+    <span class="week">第 18 周 · 数据管家</span>
     <h3>代码走查</h3>
     <p>按函数、数据流、文件流三个角度检查代码</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="18" data-mode="code">
   <a href="第18周_通讯录综合项目/第18周_07_测试用例设计.html">
-    <span class="week">第 18 周 · 通讯录综合项目</span>
+    <span class="week">第 18 周 · 数据管家</span>
     <h3>测试用例设计</h3>
     <p>正常输入、空输入、重复联系人、文件缺失测试</p>
     <div class="mode">代码实验</div>
   </a>
 </article><article class="lesson-card" data-week="18" data-mode="project">
   <a href="第18周_通讯录综合项目/第18周_08_综合项目展示评价.html">
-    <span class="week">第 18 周 · 通讯录综合项目</span>
+    <span class="week">第 18 周 · 数据管家</span>
     <h3>综合项目展示评价</h3>
     <p>运行演示、核心代码说明、问题改进、学习反思</p>
     <div class="mode">项目看板</div>
   </a>
 </article></div>
-    <p class="empty" data-empty>没有找到匹配页面，请换一个关键词或筛选条件。</p>
-  </main>
+            <p class="empty" data-empty>没有找到匹配页面，请换一个关键词或筛选条件。</p>
+          </section>
+        </main>
+        <aside class="right-rail">
+          <section class="rail-card">
+            <h2>证据档案袋</h2>
+            <div class="evidence-ring"><strong>72%</strong></div>
+            <div class="evidence-list">
+              <div class="evidence-item">代码证据 18/25</div>
+              <div class="evidence-item">运行结果 9/12</div>
+              <div class="evidence-item">文档证据 6/8</div>
+              <div class="evidence-item">测试报告 3/5</div>
+            </div>
+          </section>
+          <section class="rail-card ai-card">
+            <h2>AI 学习助手</h2>
+            <div class="ai-entry">
+              <div><p style="color:var(--muted);line-height:1.65">你的 Python 学习智能伙伴，可结合当前页面讲解知识、分析错误和生成练习建议。</p><button type="button" data-open-ai>进入</button></div>
+              <div class="ai-face">AI</div>
+            </div>
+          </section>
+          <section class="rail-card">
+            <h2>学习动态</h2>
+            <div class="activity-feed">
+              <p><strong>李同学</strong> 完成了第 06 周所有任务</p>
+              <p><strong>王同学</strong> 提交了调试挑战 06-1</p>
+              <p><strong>老师</strong> 发布了新的学习资源包</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
   <script>
     const state = {mode:'all', week:'all', search:''};
     const cards = [...document.querySelectorAll('.lesson-card')];
@@ -1112,7 +1268,11 @@
       });
       document.querySelector('[data-empty]').style.display = visible ? 'none' : 'block';
     }
-    document.querySelector('[data-search]').addEventListener('input', e => { state.search = e.target.value.trim().toLowerCase(); applyFilter(); });
+    document.querySelectorAll('[data-search], [data-search-secondary]').forEach(input => input.addEventListener('input', e => {
+      state.search = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('[data-search], [data-search-secondary]').forEach(other => { if (other !== e.target) other.value = e.target.value; });
+      applyFilter();
+    }));
     document.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', () => {
       document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
@@ -1123,8 +1283,14 @@
       document.querySelectorAll('[data-week]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.week = btn.dataset.week;
+      document.querySelector('#catalog').scrollIntoView({behavior:'smooth'});
       applyFilter();
     }));
+    document.querySelectorAll('[data-open-ai]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelector('.pyai-launcher')?.click();
+    }));
   </script>
+  <script src="assets/ai-assistant-config.js"></script>
+  <script src="assets/ai-assistant.js"></script>
 </body>
 </html>
