@@ -192,7 +192,11 @@
     try {
       waiting.content = await askDeepSeek(question);
     } catch (error) {
-      waiting.content = `暂时无法连接 AI 服务。\n原因：${error.message}\n你可以先打开右侧的 Python 学习智能体网站，或联系教师检查 DeepSeek 后端代理是否已部署。`;
+      const isOnlinePreview = /(^|\.)bookpyai\.cn$/i.test(location.hostname);
+      const reason = isOnlinePreview
+        ? "专家预览版的在线 AI 对话服务正在部署，当前页面已保留完整入口和上下文能力。"
+        : `原因：${error.message}`;
+      waiting.content = `暂时无法连接 AI 服务。\n${reason}\n你可以先打开 Python 学习智能体网站 edupyai.cn，或联系教师检查 DeepSeek 后端代理是否已启动。`;
     } finally {
       send.disabled = false;
       saveHistory();
