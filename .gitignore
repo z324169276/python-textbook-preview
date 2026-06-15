@@ -1,0 +1,5 @@
+﻿docs/**/DeepSeek API key.txt
+docs/**/*API key*.txt
+docs/**/.env
+docs/**/.env.*
+node_modules/
