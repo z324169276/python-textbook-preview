@@ -2,4 +2,8 @@
 docs/**/*API key*.txt
 docs/**/.env
 docs/**/.env.*
+docs/**/*.sqlite
+docs/**/*.sqlite-shm
+docs/**/*.sqlite-wal
+docs/**/*.db
 node_modules/
