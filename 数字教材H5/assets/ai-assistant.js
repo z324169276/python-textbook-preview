@@ -4,7 +4,7 @@
 
   const defaultConfig = {
     endpoint: "",
-    model: "deepseek-chat",
+    provider: "coze",
     fallbackAgentUrl: "https://edupyai.cn",
     requestTimeoutMs: 45000
   };
@@ -65,7 +65,7 @@
         <div class="pyai-avatar">AI</div>
         <div class="pyai-title">
           <strong>AI 学习助手</strong>
-          <span>DeepSeek · 结合当前 H5 页面答疑</span>
+          <span>扣子智能体 · 结合当前 H5 页面答疑</span>
         </div>
         <div class="pyai-head-actions">
           <button class="pyai-icon-btn" type="button" data-pyai-fold aria-label="折叠对话框">—</button>
@@ -157,9 +157,9 @@
     input.focus();
   }));
 
-  async function askDeepSeek(question) {
+  async function askAiAgent(question) {
     if (!config.endpoint) {
-      throw new Error("AI 服务地址尚未配置。请先部署 DeepSeek 后端代理，并在 ai-assistant-config.js 中填写 endpoint。");
+      throw new Error("AI 服务地址尚未配置。请先部署扣子智能体后端代理，并在 ai-assistant-config.js 中填写 endpoint。");
     }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), Number(config.requestTimeoutMs || 45000));
@@ -168,7 +168,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: config.model,
+          provider: config.provider || "coze",
           question,
           context,
           messages: history.filter(x => x.role === "user" || x.role === "assistant").slice(-8)
@@ -194,13 +194,13 @@
     history.push(waiting);
     renderMessages();
     try {
-      waiting.content = await askDeepSeek(question);
+      waiting.content = await askAiAgent(question);
     } catch (error) {
       const isOnlinePreview = /(^|\.)bookpyai\.cn$/i.test(location.hostname);
       const reason = isOnlinePreview
         ? "专家预览版的在线 AI 对话服务正在部署，当前页面已保留完整入口和上下文能力。"
         : `原因：${error.message}`;
-      waiting.content = `暂时无法连接 AI 服务。\n${reason}\n你可以先打开 Python 学习智能体网站 edupyai.cn，或联系教师检查 DeepSeek 后端代理是否已启动。`;
+      waiting.content = `暂时无法连接 AI 服务。\n${reason}\n你可以先打开 Python 学习智能体网站 edupyai.cn，或联系教师检查扣子智能体后端代理是否已启动。`;
     } finally {
       send.disabled = false;
       saveHistory();
