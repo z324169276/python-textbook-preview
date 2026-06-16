@@ -440,6 +440,37 @@
       background: #fff;
     }
     .resource-stat strong { display: block; color: var(--primary); font-size: 18px; }
+    .mission-chain {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .chain-step {
+      min-width: 0;
+      min-height: 118px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fff, #f8fbff);
+      position: relative;
+    }
+    .chain-step::before {
+      content: attr(data-step);
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--primary);
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .chain-step h3 { margin: 0 0 6px; font-size: 15px; }
+    .chain-step p { margin: 0; color: var(--sub); font-size: 13px; line-height: 1.55; }
+    .chain-step label { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 13px; }
     .toast {
       position: fixed;
       right: 18px;
@@ -474,7 +505,7 @@
       .chip { flex: 0 0 auto; }
       .grid-2, .grid-3, .resource-grid, .task-grid, .qa-grid, .card-grid, .judge-list, .module-board { grid-template-columns: 1fr; }
       .metric-row { grid-template-columns: 1fr; }
-      .quality-strip, .quality-grid, .phase-track, .rubric-grid, .evidence-grid { grid-template-columns: 1fr; }
+      .quality-strip, .quality-grid, .phase-track, .rubric-grid, .evidence-grid, .mission-chain { grid-template-columns: 1fr; }
       .rating-row { grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
       .rating-row > span { grid-column: 1 / -1; font-weight: 700; }
     }
@@ -531,6 +562,7 @@
       <section id="overview" data-progress="overview">
         <div class="section-head"><span>01 学习定位</span><h2>先领取项目任务，再进入学习</h2><p>本页把大项目、教材情境、重点难点和实践任务放在同一个学习面板中。</p></div>
         <div class="grid-2" data-overview></div>
+        <div class="mission-chain" data-mission-chain></div>
         <div class="actions"><button data-action="markOverview">已理解本页任务</button></div>
       </section>
       <section id="quality" data-progress="quality">
@@ -683,6 +715,18 @@
         ['教学重点', wd.focus || pageData.point],
         ['教学难点', wd.difficulty || '结合代码完成运行和调试。']
       ].map(([t,b]) => `<div class="info-item"><h3>${escapeHtml(t)}</h3><p>${escapeHtml(b)}</p></div>`).join('');
+      const chain = [
+        ['领取任务', `明确“${project.name || '校园数字服务'}”中的岗位角色与本页任务。`],
+        ['攻克知识', `理解“${pageData.point}”的用途、关键语句和易错点。`],
+        ['代码实践', `运行并改写示例代码，至少完成 1 次调试记录。`],
+        ['提交证据', '保存测试记录、学习反思和证据摘要，形成可展示成果。']
+      ];
+      document.querySelector('[data-mission-chain]').innerHTML = chain.map(([title, body], i) => `<div class="chain-step" data-step="${i + 1}"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p><label><input type="checkbox" data-chain-check> 已完成</label></div>`).join('');
+      document.querySelectorAll('[data-chain-check]').forEach(box => box.addEventListener('change', () => {
+        const checked = document.querySelectorAll('[data-chain-check]:checked').length;
+        document.querySelector('[data-current-tip]').textContent = `项目任务链已完成 ${checked} / 4 项。`;
+        if (checked >= 2) saveDone('overview');
+      }));
     }
     function initQuality() {
       const profile = qualityProfile();

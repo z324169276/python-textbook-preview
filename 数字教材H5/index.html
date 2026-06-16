@@ -9,7 +9,7 @@
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; line-break:strict; }
     body { margin:0; color:var(--ink); background:#f6f9fd; font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif; text-rendering:optimizeLegibility; }
-    h1,h2,h3,p,a,button,input,.nav-item,.metric,.project-card,.lesson-card,.challenge-card,.evidence-item { word-break:normal; overflow-wrap:break-word; hyphens:none; }
+    h1,h2,h3,p,a,button,input,label,.nav-item,.metric,.project-card,.lesson-card,.challenge-card,.evidence-item,.loop-card,.competency-row,.review-point,.acceptance-list { word-break:normal; overflow-wrap:break-word; hyphens:none; }
     h1,h2,h3,.metric strong { text-wrap:balance; }
     p,.lesson-card p,.project-card p { text-wrap:pretty; }
     a { color:inherit; text-decoration:none; }
@@ -58,10 +58,20 @@
     .project-visual svg { width:100%; height:100%; display:block; }
     .path { display:grid; grid-template-columns:repeat(18,minmax(34px,1fr)); gap:6px; align-items:center; margin:18px 0 8px; }
     .path-node { aspect-ratio:1; min-width:0; border:2px solid color-mix(in srgb,var(--node-color) 42%,#fff); border-radius:50%; color:var(--node-color); background:#fff; font-weight:900; cursor:pointer; box-shadow:0 8px 18px rgba(15,34,63,.08); }
-    .current-week { display:grid; grid-template-columns:170px minmax(0,1fr) 190px; gap:12px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:8px; background:#fbfdff; }
+    .current-week { display:grid; grid-template-columns:160px minmax(0,1fr) minmax(220px,.72fr) 170px; gap:12px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:8px; background:#fbfdff; }
     .week-badge { min-height:58px; display:grid; place-items:center; border-radius:8px; color:var(--blue); background:#eef4ff; font-size:24px; font-weight:900; }
     .week-badge span { font-size:13px; margin-left:6px; color:#64748b; }
+    .week-task strong { display:block; margin-bottom:4px; }
+    .acceptance-list { display:grid; gap:5px; color:#475569; font-size:13px; }
+    .acceptance-list label { display:flex; align-items:center; gap:6px; min-height:24px; }
+    .acceptance-list input { width:auto; min-height:auto; }
     .continue { min-height:40px; border:1px solid #bfd2ff; border-radius:8px; color:#fff; background:var(--blue); font:inherit; cursor:pointer; }
+    .learning-loop { padding:16px; }
+    .loop-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:12px; }
+    .loop-card { min-height:118px; padding:13px; border:1px solid var(--line); border-radius:8px; background:linear-gradient(180deg,#fff,#f8fbff); }
+    .loop-card strong { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:8px; color:#fff; background:var(--blue); margin-bottom:8px; }
+    .loop-card h3 { margin:0 0 6px; font-size:16px; }
+    .loop-card p { margin:0; color:var(--muted); line-height:1.55; font-size:13px; }
     .work-grid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr); gap:18px; }
     .code-lab,.challenge { padding:16px; }
     .code-shell { margin-top:12px; display:grid; grid-template-columns:146px minmax(0,1fr); min-height:250px; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
@@ -80,6 +90,19 @@
     .evidence-ring strong { width:78px; height:78px; border-radius:50%; display:grid; place-items:center; background:#fff; font-size:25px; }
     .evidence-list { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .evidence-item { min-height:44px; padding:8px; border:1px solid var(--line); border-radius:8px; background:#f8fbff; font-size:13px; }
+    .competency-list { display:grid; gap:10px; }
+    .competency-row { display:grid; gap:6px; font-size:13px; color:#475569; }
+    .competency-row header { display:flex; justify-content:space-between; gap:10px; }
+    .competency-bar { height:8px; border-radius:999px; background:#e6edf7; overflow:hidden; }
+    .competency-bar span { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--blue),var(--green)); }
+    .review-card { background:linear-gradient(180deg,#ffffff,#f8fbff); }
+    .review-points { display:grid; gap:8px; }
+    .review-point { padding:9px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:13px; line-height:1.55; }
+    .review-point strong { color:var(--blue); }
+    .expert-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .expert-actions button { min-height:34px; border:1px solid #bfd2ff; border-radius:8px; background:#fff; color:var(--blue); cursor:pointer; font:inherit; }
+    body.expert-mode .panel, body.expert-mode .rail-card { box-shadow:0 0 0 2px rgba(37,99,235,.13), var(--shadow); }
+    body.expert-mode .review-card { border-color:#93b4ff; }
     .ai-card { background:linear-gradient(135deg,#f6fbff,#fff); overflow:hidden; }
     .ai-entry { display:grid; grid-template-columns:minmax(0,1fr) 86px; gap:10px; align-items:center; }
     .ai-face { width:86px; height:86px; border-radius:26px; background:linear-gradient(135deg,#2563eb,#0f9f78); display:grid; place-items:center; color:#fff; font-weight:900; font-size:26px; }
@@ -102,8 +125,8 @@
     .lesson-card p { color:var(--muted); line-height:1.65; }
     .mode { align-self:end; justify-self:start; color:var(--green); font-weight:900; padding:6px 9px; border-radius:7px; background:#ecfdf3; }
     .empty { display:none; padding:24px; text-align:center; color:var(--muted); }
-    @media (max-width:1180px) { .app { grid-template-columns:1fr; } .sidebar { position:relative; height:auto; grid-template-rows:auto; } .nav { grid-template-columns:repeat(4,minmax(0,1fr)); } .workspace,.overview,.work-grid { grid-template-columns:1fr; } .right-rail { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media (max-width:760px) { body { overflow-x:hidden; } .topbar { grid-template-columns:1fr; padding:12px 14px; } .workspace { padding:16px 14px 34px; } .metrics,.project-grid,.right-rail,.current-week,.code-shell { grid-template-columns:1fr; } .path { grid-template-columns:repeat(6,minmax(34px,1fr)); } .nav { grid-template-columns:1fr 1fr; } .sidebar { padding:14px; } }
+    @media (max-width:1180px) { .app { grid-template-columns:1fr; } .sidebar { position:relative; height:auto; grid-template-rows:auto; } .nav { grid-template-columns:repeat(4,minmax(0,1fr)); } .workspace,.overview,.work-grid,.current-week { grid-template-columns:1fr; } .right-rail { grid-template-columns:repeat(2,minmax(0,1fr)); } .loop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:760px) { body { overflow-x:hidden; } .topbar { grid-template-columns:1fr; padding:12px 14px; } .workspace { padding:16px 14px 34px; } .metrics,.project-grid,.right-rail,.current-week,.code-shell,.loop-grid { grid-template-columns:1fr; } .path { grid-template-columns:repeat(6,minmax(34px,1fr)); } .nav { grid-template-columns:1fr 1fr; } .sidebar { padding:14px; } }
   </style>
   <link rel="stylesheet" href="assets/ai-assistant.css">
 </head>
@@ -117,6 +140,7 @@
         <a class="nav-item" href="#catalog"><span class="nav-icon"></span>项目任务</a>
         <a class="nav-item" href="#lab"><span class="nav-icon"></span>代码实验室</a>
         <a class="nav-item" href="#debug"><span class="nav-icon"></span>调试挑战</a>
+        <a class="nav-item" href="#loop"><span class="nav-icon"></span>证据闭环</a>
         <a class="nav-item" href="#catalog"><span class="nav-icon"></span>资源库</a>
       </nav>
       <div>
@@ -199,8 +223,22 @@
             <div class="path"><button class="path-node" data-week="01" style="--node-color:#2563eb">01</button><button class="path-node" data-week="02" style="--node-color:#2563eb">02</button><button class="path-node" data-week="03" style="--node-color:#2563eb">03</button><button class="path-node" data-week="04" style="--node-color:#16a34a">04</button><button class="path-node" data-week="05" style="--node-color:#16a34a">05</button><button class="path-node" data-week="06" style="--node-color:#16a34a">06</button><button class="path-node" data-week="07" style="--node-color:#f59e0b">07</button><button class="path-node" data-week="08" style="--node-color:#f59e0b">08</button><button class="path-node" data-week="09" style="--node-color:#f59e0b">09</button><button class="path-node" data-week="10" style="--node-color:#f59e0b">10</button><button class="path-node" data-week="11" style="--node-color:#f59e0b">11</button><button class="path-node" data-week="12" style="--node-color:#f59e0b">12</button><button class="path-node" data-week="13" style="--node-color:#0f9f9a">13</button><button class="path-node" data-week="14" style="--node-color:#0f9f9a">14</button><button class="path-node" data-week="15" style="--node-color:#0f9f9a">15</button><button class="path-node" data-week="16" style="--node-color:#0f9f9a">16</button><button class="path-node" data-week="17" style="--node-color:#0f9f9a">17</button><button class="path-node" data-week="18" style="--node-color:#0f9f9a">18</button></div>
             <div class="current-week">
               <div class="week-badge">第 06 周 <span>进行中</span></div>
-              <div><strong>环保积分规则与数据模型设计</strong><br><span style="color:var(--muted)">任务：设计积分规则，完成增删改查接口与测试。</span></div>
+              <div class="week-task"><strong>环保积分规则与数据模型设计</strong><span style="color:var(--muted)">任务：设计积分规则，完成增删改查接口与测试。</span></div>
+              <div class="acceptance-list" data-acceptance-list>
+                <label><input type="checkbox" data-acceptance> 完成规则说明</label>
+                <label><input type="checkbox" data-acceptance> 上传运行截图</label>
+                <label><input type="checkbox" data-acceptance> 记录调试过程</label>
+              </div>
               <a class="continue" href="第06周_循环结构/第06周_01_循环的基本思想.html" style="display:grid;place-items:center">继续学习</a>
+            </div>
+          </section>
+          <section class="panel learning-loop" id="loop">
+            <div class="panel-head" style="padding:0"><h2>学习闭环：任务、资源、实践、证据一体化</h2><a href="#catalog">进入任务库</a></div>
+            <div class="loop-grid">
+              <div class="loop-card"><strong>1</strong><h3>真实项目牵引</h3><p>四个校园数字服务项目贯穿 18 周，把知识点放入岗位任务。</p></div>
+              <div class="loop-card"><strong>2</strong><h3>资源即时调用</h3><p>每周 H5、教学内容、周练习、代码示例和 AI 提示词集中索引。</p></div>
+              <div class="loop-card"><strong>3</strong><h3>代码实践闯关</h3><p>通过代码实验室、调试挑战和互动实验完成可运行作品。</p></div>
+              <div class="loop-card"><strong>4</strong><h3>证据评价闭环</h3><p>测试记录、运行结果、文档证据和反思摘要形成过程性评价。</p></div>
             </div>
           </section>
           <div class="work-grid">
@@ -1242,6 +1280,24 @@ def add_score(user, action):
             </div>
           </section>
           <section class="rail-card">
+            <h2>能力画像</h2>
+            <div class="competency-list">
+              <div class="competency-row"><header><span>需求分析</span><strong>76%</strong></header><div class="competency-bar"><span style="width:76%"></span></div></div>
+              <div class="competency-row"><header><span>代码实现</span><strong>68%</strong></header><div class="competency-bar"><span style="width:68%"></span></div></div>
+              <div class="competency-row"><header><span>调试测试</span><strong>61%</strong></header><div class="competency-bar"><span style="width:61%"></span></div></div>
+              <div class="competency-row"><header><span>表达展示</span><strong>72%</strong></header><div class="competency-bar"><span style="width:72%"></span></div></div>
+            </div>
+          </section>
+          <section class="rail-card review-card">
+            <h2>专家视图</h2>
+            <div class="review-points">
+              <div class="review-point"><strong>课标</strong>：任务驱动、项目贯穿、运行验证。</div>
+              <div class="review-point"><strong>资源</strong>：H5、周练习、教学内容和智能体入口一体化。</div>
+              <div class="review-point"><strong>评价</strong>：证据档案袋、测试记录和过程评价联动。</div>
+            </div>
+            <div class="expert-actions"><button type="button" data-toggle-expert>标注亮点</button><button type="button" data-open-ai>问 AI</button></div>
+          </section>
+          <section class="rail-card">
             <h2>学习动态</h2>
             <div class="activity-feed">
               <p><strong>李同学</strong> 完成了第 06 周所有任务</p>
@@ -1285,6 +1341,17 @@ def add_score(user, action):
       state.week = btn.dataset.week;
       document.querySelector('#catalog').scrollIntoView({behavior:'smooth'});
       applyFilter();
+    }));
+    document.querySelectorAll('[data-acceptance]').forEach(box => box.addEventListener('change', () => {
+      const checked = document.querySelectorAll('[data-acceptance]:checked').length;
+      const total = document.querySelectorAll('[data-acceptance]').length;
+      const pct = total ? Math.round(checked / total * 100) : 0;
+      const goal = document.querySelector('.side-goal');
+      if (goal) goal.innerHTML = `本周学习目标<br><strong>${checked + 3} / 7</strong> 个任务完成<div class="bar"><span style="width:${Math.min(100, 43 + pct / 2)}%"></span></div>`;
+    }));
+    document.querySelectorAll('[data-toggle-expert]').forEach(btn => btn.addEventListener('click', () => {
+      document.body.classList.toggle('expert-mode');
+      btn.textContent = document.body.classList.contains('expert-mode') ? '取消标注' : '标注亮点';
     }));
     document.querySelectorAll('[data-open-ai]').forEach(btn => btn.addEventListener('click', () => {
       document.querySelector('.pyai-launcher')?.click();

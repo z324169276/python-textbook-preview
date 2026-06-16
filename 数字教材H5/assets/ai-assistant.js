@@ -33,6 +33,7 @@
     const role = data.bigProject?.role || "项目学习者";
     const focus = data.weekData?.focus || data.point || "Python 项目实践";
     const difficulty = data.weekData?.difficulty || "";
+    const practice = data.weekData?.practice || data.bigProject?.mission || data.point || "";
     const code = data.lessons?.[0]?.code || "";
     return {
       title,
@@ -41,6 +42,7 @@
       role,
       focus,
       difficulty,
+      practice,
       url: location.href,
       pageTitle: document.title,
       code
@@ -80,7 +82,9 @@
         <div class="pyai-quick">
           <button type="button" data-pyai-prompt="请用中职学生容易理解的话讲解本页知识点，并结合当前项目情境举例。">讲解本页知识点</button>
           <button type="button" data-pyai-prompt="请根据本页代码设计一个调试提示，不要直接给完整答案，先引导我定位问题。">帮我调试代码</button>
+          <button type="button" data-pyai-prompt="请把本页项目任务拆成“需求、数据、步骤、验收证据”四部分，并给我一个完成顺序。">拆解项目任务</button>
           <button type="button" data-pyai-prompt="请围绕本页项目任务，给我 3 个由易到难的练习建议。">生成练习建议</button>
+          <button type="button" data-pyai-prompt="请根据本页学习目标，列出我需要提交的学习证据，并说明每一项证据怎样算合格。">检查学习证据</button>
           <button type="button" data-pyai-prompt="请指出本页知识点最容易出错的地方，并给出检查清单。">易错点检查</button>
         </div>
       </div>
