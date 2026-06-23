@@ -4,6 +4,7 @@
 
   const defaultConfig = {
     endpoint: "",
+    backupEndpoint: "",
     provider: "coze",
     fallbackAgentUrl: "https://edupyai.cn",
     requestTimeoutMs: 45000
@@ -18,6 +19,196 @@
       "\"": "&quot;",
       "'": "&#39;"
     }[ch]));
+  }
+
+  function formatInlineText(text) {
+    const source = String(text == null ? "" : text).replace(/\r\n/g, "\n");
+    return source.split(/(`[^`]+`)/g).map(token => {
+      if (!token) return "";
+      if (/^`[^`]+`$/.test(token)) {
+        return `<code>${safeText(token.slice(1, -1))}</code>`;
+      }
+      const cleaned = token
+        .replace(/(^|\n)\s{0,3}#{1,6}\s+/g, "$1")
+        .replace(/(^|\n)\s{0,3}>\s?/g, "$1")
+        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, "$1")
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1")
+        .replace(/(?:\*\*|__)(.+?)(?:\*\*|__)/g, "$1")
+        .replace(/(?:\*|_)([^*_]+?)(?:\*|_)/g, "$1")
+        .replace(/~~(.+?)~~/g, "$1")
+        .replace(/^[*-]\s+/gm, "");
+      return safeText(cleaned);
+    }).join("");
+  }
+
+  function normalizeAssistantText(content) {
+    let text = String(content == null ? "" : content).replace(/\r\n/g, "\n");
+    text = text.replace(/```/g, "\n\n```");
+    text = text.replace(/(?<!\n)(#{3,4}\s*)/g, "\n\n$1");
+    text = text.replace(/(?<!\n)(总结：|提示：|建议：|结论：|思路：)/g, "\n\n$1");
+    text = text.replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n");
+    text = text.replace(/(\d)\s+\./g, "$1.");
+    text = text.replace(/^####\s*/gm, "### ");
+    text = text.replace(/(?<!\n)(\d+\.\s)/g, "\n\n$1");
+    text = text.replace(/\s+(?=#+\s)/g, "\n");
+    text = text.replace(/\s+(?=#+)/g, "\n");
+    text = text.replace(/\s+(?=\d+\.\s)/g, "\n\n");
+    text = text.replace(/\s+(?=[-*]\s)/g, "\n");
+    text = text.replace(/\s*---\s*/g, "\n\n---\n\n");
+    text = text.replace(/([^\x00-\x7F])\s+(?=[^\x00-\x7F])/g, "$1");
+    text = text.replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, "$1");
+    text = text.replace(/([\u4e00-\u9fff])\s+([，。！？；：、）》】])/g, "$1$2");
+    text = text.replace(/([（《【])\s+([\u4e00-\u9fff])/g, "$1$2");
+    text = text.replace(/([\u4e00-\u9fff])\s+([#*~`(])/g, "$1$2");
+    text = text.replace(/([#*~`)])\s+([\u4e00-\u9fff])/g, "$1$2");
+    text = text.replace(/([A-Za-z0-9])\s+(?=[，。！？；：、])/g, "$1");
+    text = text.replace(/[ \t]{2,}/g, " ");
+    return text.trim();
+  }
+
+  function splitCodeBlocks(source) {
+    const parts = [];
+    const regex = /```([a-zA-Z0-9_-]+)?\n?([\s\S]*?)```/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = regex.exec(source)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push({ type: "text", value: source.slice(lastIndex, match.index) });
+      }
+      parts.push({
+        type: "code",
+        lang: (match[1] || "").trim(),
+        value: String(match[2] || "").replace(/^\n+|\n+$/g, "")
+      });
+      lastIndex = regex.lastIndex;
+    }
+    if (lastIndex < source.length) {
+      parts.push({ type: "text", value: source.slice(lastIndex) });
+    }
+    return parts.filter(part => part.value && part.value.trim());
+  }
+
+  function renderTextBlocks(source) {
+    const blocks = source.split(/\n{2,}/).map(block => block.trim()).filter(Boolean);
+    const html = [];
+
+    function stripLineMarker(line) {
+      return line.replace(/^[-*]\s+/, "").replace(/^\d+\.\s+/, "");
+    }
+
+    function renderParagraphs(text) {
+      const normalized = String(text || "").replace(/\s*\n\s*/g, " ").replace(/[ \t]{2,}/g, " ").trim();
+      if (!normalized) return [];
+
+      const sentences = normalized
+        .replace(/([。！？；!?;])(?=[^\s])/g, "$1\n")
+        .split(/\n+/)
+        .map(part => part.trim())
+        .filter(Boolean);
+
+      if (sentences.length < 2 || normalized.length < 36) {
+        return [`<p>${formatInlineText(normalized)}</p>`];
+      }
+
+      const merged = [];
+      for (const sentence of sentences) {
+        if (!merged.length) {
+          merged.push(sentence);
+          continue;
+        }
+        if (sentence.length <= 12 && merged[merged.length - 1].length <= 28) {
+          merged[merged.length - 1] += sentence;
+          continue;
+        }
+        merged.push(sentence);
+      }
+
+      return merged.map(part => `<p>${formatInlineText(part)}</p>`);
+    }
+
+    for (const block of blocks) {
+      const lines = block.split("\n").map(line => line.trim()).filter(Boolean);
+      if (!lines.length) continue;
+
+      const normalizedLines = lines.map(line => line.replace(/^####\s*/, "### "));
+      const orderedCandidates = normalizedLines.filter(line => /^\d+\.\s+/.test(line));
+      if (orderedCandidates.length >= 2) {
+        html.push("<ol class=\"pyai-rich-list ordered\">" + orderedCandidates.map(line => `<li>${formatInlineText(line.replace(/^\d+\.\s+/, ""))}</li>`).join("") + "</ol>");
+        continue;
+      }
+
+      const ordered = normalizedLines.every(line => /^\d+\.\s+/.test(line));
+      if (ordered) {
+        html.push("<ol class=\"pyai-rich-list ordered\">" + normalizedLines.map(line => `<li>${formatInlineText(line.replace(/^\d+\.\s+/, ""))}</li>`).join("") + "</ol>");
+        continue;
+      }
+
+      const unordered = normalizedLines.every(line => /^[-*]\s+/.test(line));
+      if (unordered) {
+        html.push("<ul class=\"pyai-rich-list unordered\">" + normalizedLines.map(line => `<li>${formatInlineText(line.replace(/^[-*]\s+/, ""))}</li>`).join("") + "</ul>");
+        continue;
+      }
+
+      if (/^#{1,3}\s+/.test(normalizedLines[0])) {
+        const title = normalizedLines[0].replace(/^#{1,3}\s+/, "");
+        const rest = normalizedLines.slice(1);
+        const restHtml = renderParagraphs(rest.map(stripLineMarker).join(" ")).join("");
+        html.push(`<div class="pyai-rich-card"><div class="pyai-rich-title">${formatInlineText(title)}</div>${restHtml}</div>`);
+        continue;
+      }
+
+      if (/^(总结|提示|建议|结论|思路)[:：]/.test(normalizedLines[0])) {
+        html.push(`<div class="pyai-rich-note">${formatInlineText(normalizedLines.join(" "))}</div>`);
+        continue;
+      }
+
+      if (normalizedLines[0] === "---") {
+        html.push("<hr class=\"pyai-rich-divider\">");
+        continue;
+      }
+
+      html.push(...renderParagraphs(normalizedLines.map(stripLineMarker).join(" ")));
+    }
+
+    return html.join("");
+  }
+
+  function formatAssistantMessage(content) {
+    const source = normalizeAssistantText(content);
+    if (!source) return "";
+    const html = [];
+    const sections = splitCodeBlocks(source);
+
+    for (const part of sections) {
+      if (part.type === "code") {
+        const lang = part.lang ? `<div class="pyai-code-lang">${safeText(part.lang)}</div>` : "";
+        html.push(`<div class="pyai-code-block">${lang}<pre><code>${safeText(part.value)}</code></pre></div>`);
+        continue;
+      }
+      html.push(renderTextBlocks(part.value));
+    }
+
+    return html.join("");
+  }
+
+  function renderMessageBody(msg) {
+    if (msg.role === "assistant") return formatAssistantMessage(msg.content);
+    return safeText(msg.content);
+  }
+
+  function isLocalAssistantEndpoint(endpoint) {
+    return /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\//i.test(String(endpoint || "").trim());
+  }
+
+  function getAssistantEndpointCandidates(currentConfig) {
+    const endpoints = [];
+    const primary = String(currentConfig?.endpoint || "").trim();
+    const backup = String(currentConfig?.backupEndpoint || "").trim();
+
+    if (primary) endpoints.push(primary);
+    if (backup && backup !== primary && isLocalAssistantEndpoint(primary)) endpoints.push(backup);
+
+    return endpoints;
   }
 
   function pageContext() {
@@ -50,51 +241,27 @@
   }
 
   const context = pageContext();
-  const storageKey = `pyai-chat:${location.pathname}`;
+  const storageKey = `pyai-chat-v2:${location.pathname}`;
   const root = document.createElement("div");
   root.className = "pyai-root";
   root.innerHTML = `
     <button class="pyai-launcher" type="button" aria-label="打开 AI 学习助手">
-      <span class="pyai-robot" aria-hidden="true">
-        <span class="pyai-robot-face"><span></span><span></span></span>
-      </span>
       <span class="pyai-launcher-label">AI</span>
     </button>
     <section class="pyai-panel" aria-label="AI 学习助手对话框">
       <header class="pyai-head">
-        <div class="pyai-avatar">AI</div>
         <div class="pyai-title">
           <strong>AI 学习助手</strong>
-          <span>扣子智能体 · 结合当前 H5 页面答疑</span>
+          <span>${safeText(context.title)}</span>
         </div>
-        <div class="pyai-head-actions">
-          <button class="pyai-icon-btn" type="button" data-pyai-fold aria-label="折叠对话框">—</button>
-          <button class="pyai-icon-btn" type="button" data-pyai-close aria-label="关闭对话框">×</button>
-        </div>
+        <button class="pyai-icon-btn" type="button" data-pyai-close aria-label="关闭对话框">×</button>
       </header>
-      <div class="pyai-context">
-        <div class="pyai-context-row">
-          <span class="pyai-chip">${safeText(context.week)}</span>
-          <span class="pyai-chip">${safeText(context.project)}</span>
-          <span class="pyai-chip">${safeText(context.role)}</span>
-          <span class="pyai-chip">${safeText(context.focus)}</span>
-        </div>
-        <div class="pyai-quick">
-          <button type="button" data-pyai-prompt="请用中职学生容易理解的话讲解本页知识点，并结合当前项目情境举例。">讲解本页知识点</button>
-          <button type="button" data-pyai-prompt="请根据本页代码设计一个调试提示，不要直接给完整答案，先引导我定位问题。">帮我调试代码</button>
-          <button type="button" data-pyai-prompt="请把本页项目任务拆成“需求、数据、步骤、验收证据”四部分，并给我一个完成顺序。">拆解项目任务</button>
-          <button type="button" data-pyai-prompt="请围绕本页项目任务，给我 3 个由易到难的练习建议。">生成练习建议</button>
-          <button type="button" data-pyai-prompt="请根据本页学习目标，列出我需要提交的学习证据，并说明每一项证据怎样算合格。">检查学习证据</button>
-          <button type="button" data-pyai-prompt="请指出本页知识点最容易出错的地方，并给出检查清单。">易错点检查</button>
-        </div>
-      </div>
       <div class="pyai-messages" data-pyai-messages></div>
       <form class="pyai-composer" data-pyai-form>
         <div class="pyai-input-row">
-          <textarea class="pyai-input" data-pyai-input rows="2" placeholder="输入你的问题，例如：这段 if 判断为什么要先判断高积分？"></textarea>
+          <textarea class="pyai-input" data-pyai-input rows="2" placeholder="输入问题，按 Ctrl+Enter 发送"></textarea>
           <button class="pyai-send" type="submit">发送</button>
         </div>
-        <div class="pyai-footnote">助手会结合当前页面、项目任务和代码片段回答。服务异常时可打开 <a href="${safeText(config.fallbackAgentUrl)}" target="_blank" rel="noopener">Python 学习智能体网站</a>。</div>
       </form>
     </section>
   `;
@@ -119,7 +286,7 @@
   if (!history.length) {
     history = [{
       role: "assistant",
-      content: `你好，我是本页 AI 学习助手。\n当前任务：${context.title}\n项目角色：${context.role}\n你可以问我知识点、代码调试、项目任务或练习思路。我会先引导你分析，再给提示。`
+      content: `你好，我是 AI 学习助手。\n你可以直接问本页知识点、代码报错或练习思路。`
     }];
   }
 
@@ -130,7 +297,7 @@
   function renderMessages() {
     messagesBox.innerHTML = history.map(msg => `
       <div class="pyai-msg ${msg.role === "user" ? "user" : "assistant"}">
-        <div class="pyai-msg-body">${safeText(msg.content)}</div>
+        <div class="pyai-msg-body">${renderMessageBody(msg)}</div>
       </div>
     `).join("");
     messagesBox.scrollTop = messagesBox.scrollHeight;
@@ -150,12 +317,6 @@
 
   launcher.addEventListener("click", openPanel);
   root.querySelector("[data-pyai-close]").addEventListener("click", () => root.classList.remove("is-open", "is-folded"));
-  root.querySelector("[data-pyai-fold]").addEventListener("click", () => root.classList.toggle("is-folded"));
-  root.querySelectorAll("[data-pyai-prompt]").forEach(btn => btn.addEventListener("click", () => {
-    openPanel();
-    input.value = btn.dataset.pyaiPrompt || "";
-    input.focus();
-  }));
 
   async function askAiAgent(question) {
     if (!config.endpoint) {
@@ -164,20 +325,34 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), Number(config.requestTimeoutMs || 45000));
     try {
-      const res = await fetch(config.endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          provider: config.provider || "coze",
-          question,
-          context,
-          messages: history.filter(x => x.role === "user" || x.role === "assistant").slice(-8)
-        }),
-        signal: controller.signal
+      const endpoints = getAssistantEndpointCandidates(config);
+      const payload = JSON.stringify({
+        provider: config.provider || "coze",
+        question,
+        context,
+        messages: history.filter(x => x.role === "user" || x.role === "assistant").slice(-8)
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `AI 服务返回 ${res.status}`);
-      return data.answer || data.content || "我已收到问题，但服务没有返回有效内容。";
+      let lastError = null;
+
+      for (const endpoint of endpoints) {
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload,
+            signal: controller.signal
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `AI 服务返回 ${res.status}`);
+          return data.answer || data.content || "我已收到问题，但服务没有返回有效内容。";
+        } catch (error) {
+          lastError = error;
+          const canRetryWithBackup = endpoint !== endpoints[endpoints.length - 1] && isLocalAssistantEndpoint(endpoint);
+          if (!canRetryWithBackup) throw error;
+        }
+      }
+
+      throw lastError || new Error("AI 服务暂不可用。");
     } finally {
       clearTimeout(timer);
     }
@@ -194,13 +369,13 @@
     history.push(waiting);
     renderMessages();
     try {
-      waiting.content = await askAiAgent(question);
+      waiting.content = normalizeAssistantText(await askAiAgent(question));
     } catch (error) {
       const isOnlinePreview = /(^|\.)bookpyai\.cn$/i.test(location.hostname);
       const reason = isOnlinePreview
         ? "专家预览版的在线 AI 对话服务正在部署，当前页面已保留完整入口和上下文能力。"
         : `原因：${error.message}`;
-      waiting.content = `暂时无法连接 AI 服务。\n${reason}\n你可以先打开 Python 学习智能体网站 edupyai.cn，或联系教师检查扣子智能体后端代理是否已启动。`;
+      waiting.content = `暂时无法连接 AI 服务，但教材页面本身仍可继续学习，无需登录。\n${reason}\n你可以先打开 Python 学习智能体网站 edupyai.cn，或联系教师检查扣子智能体后端代理是否已启动。`;
     } finally {
       send.disabled = false;
       saveHistory();
